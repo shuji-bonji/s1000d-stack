@@ -3,7 +3,7 @@
 s1000d-core と s1000d-writer-mcp に、作業中の版（`inWork` が `00` でないデータモジュール・パブリケーションモジュール）を発行済みの版にする操作を足すための設計です。
 
 - 作成日: 2026-11-29（JST）
-- 状態: **決定済み、未実装**。RL-1〜RL-9 は、利用者が 2026-11-29 19:17 JST に提案どおりと決め、19:27 JST に RL-6 を「対象の Issue の既定 BREX に合わせて条件を変える」形に直すと決めました（DECISIONS の D-44）。コードは変えていません
+- 状態: **実装済み、未公開**（2026-11-29）。core・writer-mcp・Skill `s1000d-publish` に実装し、テストを通しました。版は上げていません（公開は利用者）。結果は下の「実装の記録」にあります。RL-1〜RL-9 は、利用者が 2026-11-29 19:17 JST に提案どおりと決め、19:27 JST に RL-6 を「対象の Issue の既定 BREX に合わせて条件を変える」形に直すと決めました（DECISIONS の D-44）
 - 対応する Issue: [#15](https://github.com/shuji-bonji/s1000d-stack/issues/15) の一覧の 1 件目（発行の操作）。この 1 件だけを扱う Issue は [#29](https://github.com/shuji-bonji/s1000d-stack/issues/29) です
 - 前提の決定: D-19（決定論的に確かめられることは core が行う）、D-31（既にある DM は元の XML を保ったまま直す。値を補わない）、D-33（改版。発行の操作は R-6 で最初の版から外した）、D-35（更新の理由を足す入口）
 - 前提の設計: [core-revision.md](./core-revision.md)（作業中の版を始める操作 `startRevision` と、変更の印を付ける指定）。版と `issueType` の決まり、変更の印の決まりは、その文書の「仕様書と既定 BREX で確かめたこと」にあります。この文書には、発行に関わる分だけを書きます
@@ -273,16 +273,59 @@ RL-1〜RL-9 のすべてを、「決定」の列のとおりに決めました�
 | RL-8 | 発行した後の、作業中の版のファイル | A: 残す／B: 取り除く（`WritableCsdbSource` に取り除く操作を足す） | A。索引はいちばん新しい版を選ぶので、残っていても読み取りは変わらない。フォルダーと Git の CSDB では、利用者が取り除いてコミットできる。取り除く操作は、#15 の 8 件目（DM の削除）や段階 6 と一緒に決める |
 | RL-9 | ほかの DM・PM・DML が持つ、古い版への参照 | A: 変えず、`_notes` で `check_references` と `reconcile_dml` を案内する／B: 変えず、応答に「古い版を指している参照」の一覧を付ける／C: 書き換える | A。ほかの DM を書き換えると、その DM の改版になる。一覧は `check_references` が既に返す。DML は段階 5 で、発行済みの CSDB から CSL を作り直せるようにする |
 
+## 実装の記録（2026-11-29 19:50 JST ごろ）
+
+「決めたこと」の RL-1〜RL-9 のとおりに実装しました。どのリポジトリも、版は上げず、CHANGELOG の「未リリース」に書いてあります。
+
+| 対象 | 入ったもの |
+|---|---|
+| s1000d-core | `releaseIssue`（`src/revision/release.ts`）。`startRevision` の `options.qualityAssurance` と、結果の `qualityAssurance[]`。`qualityAssurance` の読み書き（`src/revision/quality-assurance.ts`） |
+| s1000d-writer-mcp | `release_issue`（10 個目のツール）。`start_revision` の `qualityAssurance`。`start_revision` の説明文と `_notes` の案内 |
+| Skill `s1000d-publish` | `references/edit.md` の E8（発行）と、E1a の「検証のやり直しが要るか」の問い。SKILL.md の案内 |
+
+設計と違う点、設計に無かった点:
+
+| 項目 | 内容 |
+|---|---|
+| 断る場合 | `no-issue-date`（`issueDate` の要素が無い）と `no-quality-assurance`（書き換える指定だが `qualityAssurance` が無い）を足した |
+| `reason-for-update-missing` の対象 | DM（文書要素が `dmodule`）だけ。BREX-S1-00038 の `objectPath` が `//dmodule` で、PM には当たらないため |
+| `startRevision` の断る場合 | `quality-assurance-input-error`・`no-quality-assurance`・`multiple-quality-assurance` を足した |
+| 結果の `specIssue` | 条件を選ぶのに使った S1000D の版を返す。Issue 5.0・6 と、版を読めない文書では、Issue 7 の条件を使い、`notes` で知らせる（確かめたのは Issue 4.0・4.1・4.2・7 だけ） |
+| `qualityAssurance` の文字列 | 書かれている形が渡された形と同じなら、文字列を変えない。書き換えるときは、`<qualityAssurance>` の中身を 1 行で書く（元の字下げは残らない） |
+| writer-mcp の `qualityAssurance` の入力 | 文字列（`unverified`・`keep`）か、`{ first, second? }` のオブジェクト。入力スキーマは `anyOf` で書いた |
+| writer-mcp の `allowInvalid` | `release_issue` は受け取らない（RL-7） |
+
+テストと確認の結果（クラウドから接続した Linux の VM で実行。Mac では実行していない）:
+
+| 種類 | 結果 |
+|---|---|
+| core の vitest（配布物なし） | 411 件が通った。足したテストは 23 件（`src/revision/release.test.ts`） |
+| core の vitest（`S1000D_SPEC_TESTS=1`、Issue 7 の配布物） | 463 件が通った（スキップ 9 件）。足したテストは 2 件（`src/revision/release.spec.test.ts`） |
+| Bike Samples（Issue 7。DMC 106・PMC 4） | 作業中の版を始められる 107 件を、すべて発行できた。DMC 103 件は、`changed`・`status`・`revised` の 3 通りと、`keep`・検証済みの 2 通りを順に回して発行し、XSD のエラーも、BREX-S1-00030・00032・00033・00036・00038 の違反も、元の版より増えなかった |
+| Issue 4.0・4.1・4.2 の Bike data set（テストには固定していない。その場で数えた） | `changed` で始めた版は、始められたもの（4.0 は 190 件、4.1 は 91 件、4.2 は 96 件）をすべて発行できた。`status` で始めた DM は、理由を足していないので `reason-for-update-missing` で断られた。`specIssue` は `4.0`（1 件は `4.0.1`）・`4.1`・`4.2` と読めた。XSD と既定 BREX での検証は、していない |
+| core の `tsc`・`eslint`・`prettier --check` | 通った |
+| writer-mcp の vitest | 81 件が通った（スキップ 2 件）。足したテストは 2 件。core は、手元でビルドした `dist` に差し替えて動かした |
+| writer-mcp の `tsc`・`eslint` | 通った |
+
+確かめていないこと:
+
+| 項目 | 内容 |
+|---|---|
+| Desktop 経由 | `release_issue` を Claude Desktop から呼んでいない。`qualityAssurance` の `anyOf`（文字列かオブジェクト）を、ホストがどう渡すかを確かめていない。writer-mcp 0.1.1 のときに、ホストがオブジェクトを文字列で渡した例がある |
+| Skill の手順 | E8 の手順どおりに LLM が動くかは、試していない |
+| Mac でのテスト | `S1000D_SPEC_TESTS=1 npm test` を、Mac では実行していない |
+| サイトと README | サイトの Stack リファレンス（`tools/list` の写しの取り直し）、hub の README・ROADMAP、core-revision.md の記述は、直していない（「作業の順」の 8） |
+
 ## 作業の順（案）
 
 | 順 | 作業 | 置き場所 |
 |---|---|---|
 | 1 | ~~RL-1〜RL-9 を決め、DECISIONS に書く。この 1 件の Issue を作る~~ 済み（2026-11-29。D-44、#29） | docs/ |
-| 2 | `releaseIssue` と型、自作の DM のテスト（`000-NN` → `001-00`、`001-NN` → `002-00`、`new` のまま始めた版、断る場合） | lib/s1000d-core の `src/revision/` |
-| 3 | `startRevision` の `qualityAssurance` の入力（RL-5） | 同上 |
-| 4 | 配布物を使うテスト。Bike Samples の 107 件を `startRevision` → `releaseIssue` の順に通し、XSD のエラーと BREX-S1-00030・00032・00033・00036・00038 の違反が元の版より増えないことを確かめる | 同上（`S1000D_SPEC_TESTS=1`） |
-| 5 | `release_issue`、`start_revision` の入力と `_notes`、テスト | mcp/s1000d-writer-mcp |
-| 6 | Skill `s1000d-publish` の `references/edit.md` | skill/s1000d-publish-skill |
+| 2 | （済み）`releaseIssue` と型、自作の DM のテスト（`000-NN` → `001-00`、`001-NN` → `002-00`、`new` のまま始めた版、断る場合） | lib/s1000d-core の `src/revision/` |
+| 3 | （済み）`startRevision` の `qualityAssurance` の入力（RL-5） | 同上 |
+| 4 | （済み）配布物を使うテスト。Bike Samples の 107 件を `startRevision` → `releaseIssue` の順に通し、XSD のエラーと BREX-S1-00030・00032・00033・00036・00038 の違反が元の版より増えないことを確かめる | 同上（`S1000D_SPEC_TESTS=1`） |
+| 5 | （済み）`release_issue`、`start_revision` の入力と `_notes`、テスト | mcp/s1000d-writer-mcp |
+| 6 | （済み）Skill `s1000d-publish` の `references/edit.md` | skill/s1000d-publish-skill |
 | 7 | 券売機の例で、Desktop 経由の確認（`start_revision` → `edit_data_module` → `release_issue` → reader で読み直す → `check_references`・`reconcile_dml`） | examples/s1000d-examples、評価フォルダー |
 | 8 | サイト（Stack リファレンスのツールのページ、日英）、ROADMAP、core-revision.md の「Chap 3.5 に書かれていない」の記述に Chap 3.7 を足す。Zenn Book の改版の章に発行を足すかは、利用者が決める | site/、docs/ |
 | 9 | 公開（core、writer-mcp、Skill、plugin） | 利用者 |
