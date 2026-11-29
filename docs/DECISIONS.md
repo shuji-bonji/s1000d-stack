@@ -276,6 +276,25 @@ D-36 の設計（[design/site-reference.md](./design/site-reference.md)）の決
   - 読む側は、`identAndStatus.controlAuthorities` と、節点の `controlAuthorityRefs` に返す。
 - **決めていないこと**: `controlAuthority` の子の `dmRef` と `symbol` を、作る側で書けるようにするか（読む側は返す）。Issue 5.0・6 に `controlAuthority` があるかは、配布物で確かめていない（Issue 4.2 より後の版では、Issue 7 と同じに書く）。
 
+### D-44 作業中の版の発行は、発行日と検証の状態を入力で受け取り、発行後に違反になる組を core が断る（2026-11-29）
+
+D-33 の R-6 で最初の版から外した「発行の操作」の決定。2026-11-29 19:17 に、利用者が設計文書の RL-1〜RL-9 をすべて提案どおりと決め、19:27 に RL-6 を Issue ごとの条件に直すと決めた。未実装。Issue は [#29](https://github.com/shuji-bonji/s1000d-stack/issues/29)（一覧は #15）。
+
+- **名前**（RL-1）: core は `releaseIssue`、writer-mcp は `release_issue`。最初の発行（`000-NN` → `001-00`）も同じ操作で扱う。
+- **行うこと**: `issueNumber` を 1 つ上げ、`inWork` を `00` にし、`issueDate` を書く。変更の印と `reasonForUpdate` は変えない（次の `startRevision` が取り除く）。
+- **`issueDate`**（RL-2）: 必須の入力。実行した日で補わない（発行日の意味はプロジェクトが決める。BRDP-S1-00049）。
+- **`issueType`**（RL-3）: 変えない。`new` のまま始めた `001-NN` を発行するときだけ、入力で受け取る。
+- **`qualityAssurance`**（RL-4・RL-5）: 発行のときは必須の入力にし、`unverified`・検証済み（`verificationType` を添える）・`keep`（書かれているまま）から選んでもらう。`startRevision` には、省略できる入力 `qualityAssurance: "unverified"` を足す（省略時はいまと同じ）。Chap 3.7 Para 2.3 の「変更して検証のやり直しが要るときは `unverified` に戻す」は、4 つの Issue で同じ。検証したという事実は、core が作らない。
+- **発行の前に core が確かめる条件**（RL-6）: 発行後の版の番号で、「変更の印と `issueType` の組」と「`reasonForUpdate` の有無」を確かめて断る。**条件は、対象の Issue の既定 BREX に合わせて変える**。変更の印を持てる `issueType` は、Issue 7 では `changed`・`status`・`rinstate-changed`・`rinstate-status`、Issue 4.0〜4.2 では `changed`・`rinstate-changed`。
+- **writer-mcp が書き込まない条件**（RL-7）: 発行では、XSD のエラーが 1 つでもある結果は書かない。BREX の違反は止めずに応答で返す。
+- **作業中の版のファイル**（RL-8）: 残す。`WritableCsdbSource` に取り除く操作は足さない。
+- **ほかの DM・PM・DML の古い版への参照**（RL-9）: 変えない。`_notes` で `check_references` と `reconcile_dml` を案内する。
+- **範囲に入れないもの**: DML の更新（段階 5）、削除と復帰の版（#15 の 8 件目）、ハイライトの DM、交換パッケージ、利用者・権限・承認の流れ（D-19）。
+- **分かったこと**: 作成・変更・削除・復帰を版の発行で表す流れは、Issue 4.0・4.1・4.2・7 で同じ。違うのは、`issueNumber` の桁数（Issue 4.x は 3 桁）と、既定 BREX が機械で判定する条件。D-33 の R-1 に書いた「仕様書の表と BREX-S1-00030 の食い違い」は、Issue 7 だけにある。
+- **別の Issue にするもの**: 公開済みの `editContent` の `marking` が、Issue 4.x で違反になる「変更の印を持つ `status` の版」を作れること。Issue 4.0 の既定 BREX が、`001-01` の `reasonForUpdate` を違反にすること。索引（`csdb-index.ts`）の版の並べ方が、`issueNumber` の `999` と `1000` で逆になること。
+- **解釈のままのもの**: 削除と復帰でも作業中の版を経ること（どの Issue にも明記が無い）。発行済みの DM が検証済みでなければならないかも、明記が無い。
+- 設計、仕様書で確かめたこと、確かめていないことは [design/core-release-issue.md](./design/core-release-issue.md)。
+
 ## 未決事項
 
 | ID | 内容 | 判断の材料 |

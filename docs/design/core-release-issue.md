@@ -3,8 +3,8 @@
 s1000d-core と s1000d-writer-mcp に、作業中の版（`inWork` が `00` でないデータモジュール・パブリケーションモジュール）を発行済みの版にする操作を足すための設計です。
 
 - 作成日: 2026-11-29（JST）
-- 状態: **提案**。「確定が要ること」の RL-1〜RL-9 を利用者が決めてから実装します。コードは変えていません
-- 対応する Issue: [#15](https://github.com/shuji-bonji/s1000d-stack/issues/15) の一覧の 1 件目（発行の操作）。この 1 件だけを扱う Issue は、まだ作っていません
+- 状態: **決定済み、未実装**。RL-1〜RL-9 は、利用者が 2026-11-29 19:17 JST に提案どおりと決め、19:27 JST に RL-6 を「対象の Issue の既定 BREX に合わせて条件を変える」形に直すと決めました（DECISIONS の D-44）。コードは変えていません
+- 対応する Issue: [#15](https://github.com/shuji-bonji/s1000d-stack/issues/15) の一覧の 1 件目（発行の操作）。この 1 件だけを扱う Issue は [#29](https://github.com/shuji-bonji/s1000d-stack/issues/29) です
 - 前提の決定: D-19（決定論的に確かめられることは core が行う）、D-31（既にある DM は元の XML を保ったまま直す。値を補わない）、D-33（改版。発行の操作は R-6 で最初の版から外した）、D-35（更新の理由を足す入口）
 - 前提の設計: [core-revision.md](./core-revision.md)（作業中の版を始める操作 `startRevision` と、変更の印を付ける指定）。版と `issueType` の決まり、変更の印の決まりは、その文書の「仕様書と既定 BREX で確かめたこと」にあります。この文書には、発行に関わる分だけを書きます
 
@@ -16,12 +16,38 @@ s1000d-core と s1000d-writer-mcp に、作業中の版（`inWork` が `00` で�
 `startRevision` で作業中の版（例: `005-01`）を始め、`editContent` で直した後、その版を発行済みの版（`006-00`）にする操作がありません。発行するには、XML の `issueInfo`・`issueDate`・`qualityAssurance` とファイル名を、利用者が手で書き換えることになります。Zenn Book「S1000D実践」の「データモジュールを改版する」の章も、発行の手前で終わっています。
 
 ```mermaid
-flowchart LR
-  A["005-00<br>発行済みの版"] -->|"startRevision<br>（ある）"| B["005-01<br>作業中の版"]
-  B -->|"editContent<br>addReasonForUpdate<br>（ある）"| B
-  B ==>|"releaseIssue<br>（この文書）"| C["006-00<br>発行済みの版"]
-  N["000-NN<br>最初の発行の前の<br>作業中の版"] ==>|"releaseIssue<br>（この文書）"| F["001-00<br>最初の発行"]
+flowchart TD
+  START(["DM を書き始める"]) --> W0
+
+  W0["000-NN<br>作業中の版<br>issueType = new"]
+  R["NNN-00<br>発行済みの版<br>new / changed / revised / status"]
+  W["NNN-01<br>作業中の版<br>changed / revised / status"]
+  WD["NNN-01<br>作業中の版<br>issueType = deleted"]
+  D["NNN+1-00<br>発行済みの版<br>issueType = deleted<br>（CSDB に残す）"]
+  WR["NNN+1-01<br>作業中の版<br>rinstate-changed / -revised / -status"]
+
+  W0 ==>|"発行<br>000-NN → 001-00"| R
+  R -->|"作業中の版を始める<br>startRevision"| W
+  W -->|"直す<br>editContent<br>addReasonForUpdate"| W
+  W ==>|"発行<br>NNN-01 → NNN+1-00"| R
+
+  R -.->|"削除として<br>作業中の版を始める"| WD
+  WD -.->|"発行"| D
+  D -.->|"復帰として<br>作業中の版を始める"| WR
+  WR -.->|"直す"| WR
+  WR -.->|"発行<br>NNN+2-00"| R
 ```
+
+| 線 | 意味 |
+|---|---|
+| 細い実線 | いまある操作（`startRevision`・`editContent`・`addReasonForUpdate`） |
+| 太い線 | この文書で足す操作（`releaseIssue`） |
+| 点線 | まだ無い操作。削除と復帰は #15 の 8 件目で、この文書の範囲に入れない |
+
+DM を作る・変える・削除する・復帰させる操作は、どれも「新しい版を発行する」形で表します。変更は上書きではなく、前の版のファイルを残したまま新しい版のファイルを足します。削除はファイルを取り除くことではなく、`issueType="deleted"` の版を足すことです（Chap 3.5 Para 2.3.3.4）。この流れは、Issue 4.0・4.1・4.2・7 で同じです（下の「7. Issue 4.0・4.1・4.2 との違い」）。`buildDataModule` は新しい DM を `001-00` で直接組み立てるので、図の `000-NN` を経ません。
+
+> [!NOTE]
+> 削除と復帰でも作業中の版（`NNN-01`）を経る、という点線の部分は解釈です。どの Issue の仕様書にも明記がありません。「削除は更新の特別な場合として扱う」（Chap 3.9.5.1）という記述から描きました。
 
 ROADMAP の段階 6（OSS の CSDB）も、前提になる作業にこの操作を挙げています。
 
@@ -107,6 +133,38 @@ ROADMAP の段階 6（OSS の CSDB）も、前提になる作業にこの操作�
 | 発行した後、作業中の版（`005-01`）のファイルを CSDB に残すか | 書かれていない。発行済みの前の版（`005-00`）を残すことは、Chap 3.9.5.2.1.1 Para 2.1.1 にある |
 | 発行した DM を指している、ほかの DM の `dmRef` の `issueInfo` を直すか | 読んでいない（Chap 3.9.5.2.1.2 を読む必要がある）。「確かめていないこと」に残す |
 
+### 7. Issue 4.0・4.1・4.2 との違い（2026-11-29 19:25 JST ごろ）
+
+各 Issue の仕様書の Chap 3.5、Chap 3.7 Para 2.3、Chap 3.9.5.1 の `issueType` の説明と Table 2、Chap 4.7、`proced.xsd`、既定 BREX を読みました。Issue 4.0 の XSD は 4.0.1 のパッチの写し、Issue 4.2 の XSD はデータ辞書に付いている写しです（同じ版に中身の違う写しがあり得る。#25）。
+
+4 つの Issue で同じもの:
+
+| 項目 | 内容 |
+|---|---|
+| `issueType` の値 | 8 つで同じ（XSD の `issueTypeAttType` の列挙が一致） |
+| 次の版に取れる `issueType` | Table 2 の中身が同じ（Issue 4.0 は列の順だけが違う）。`deleted` の次は `rinstate-*` だけ |
+| 発行 | `inWork` を `00` に戻し、発行番号を 1 つ上げる。`002` からは `new` にしない |
+| 削除と復帰 | 削除は DM を CSDB に残して `deleted` の版にする。復帰は、発行のときに、削除のときの発行番号を 1 つ上げる |
+| 検証 | 変更して検証のやり直しが要るときは `unverified` に戻す（Chap 3.7 Para 2.3） |
+| `qualityAssurance` の形 | `unverified` か、`firstVerification`（その後に `secondVerification`）。Issue 4.x には `controlAuthorityRefs` の属性が無い |
+
+Issue で違うもの:
+
+| 項目 | 4.0 | 4.1 | 4.2 | 7 |
+|---|---|---|---|---|
+| `issueNumber` の桁数（XSD） | 3 桁 | 3 桁 | 3 桁 | 3〜5 桁 |
+| 変更の印を持てる `issueType`（既定 BREX） | `changed`・`rinstate-changed` | 同左 | 同左 | これに `status`・`rinstate-status` が加わる |
+| `001` の版の `reasonForUpdate`（既定 BREX） | `issueNumber` が `001` なら、作業中でも違反 | `001-00` だけ違反 | ルール無し | ルール無し |
+| `002` 以降や `001-01` の `new`（既定 BREX） | ルール無し | ルール無し | ルール無し | 違反（BREX-S1-00030） |
+| 発行済みで変更の印を持つ DM のルール | 無い | ある。ただし `objectPath` が属性名を `inwork`（小文字）と書いていて、条件に当たらない | 同左（BREX-S1-00032） | ある（`inWork`） |
+| 版の番号と `issueType` の例の表 | Chap 4.7 の Table 2 | Chap 4.7 の Table 2 | Chap 3.9.5.1 の Table 3 | 同左 |
+| 「発行」の説明（Chap 3.5 Para 2.9） | ある | ある | 無い | 無い |
+
+Issue 4.0・4.1 の Chap 3.5 Para 2.9 は、発行を、協力会社や顧客に配って使ってよいと宣言する手続きとして説明し、その品質保証の進め方を Chap 3.7 に委ねています。Issue 4.2 で、この段落が無くなりました。
+
+> [!IMPORTANT]
+> 既定 BREX が機械で判定する条件は Issue ごとに違うので、発行の前に core が確かめる条件（RL-6）も、対象の Issue に合わせて変えます。core-revision.md の「残っている確認」にあった「仕様書の表と BREX-S1-00030 の食い違いが、ほかの版にもあるか」の答えは、「Issue 7 だけにある」です。
+
 ## Bike Samples の実測（2026-11-29 04:15 JST ごろ。XML を直接数えた）
 
 | 測ったもの | 値 |
@@ -143,7 +201,7 @@ ROADMAP の段階 6（OSS の CSDB）も、前提になる作業にこの操作�
 | 項目 | 案 |
 |---|---|
 | 入力 | DM・PM の XML、`issueDate`（`YYYY-MM-DD`。RL-2）、`qualityAssurance`（RL-4）、`issueType`（要るときだけ。RL-3） |
-| `issueInfo` | `issueNumber` を 1 つ上げ、`inWork` を `00` にする。桁数は、999 までは 3 桁、1000 からは 4 桁、10000 からは 5 桁 |
+| `issueInfo` | `issueNumber` を 1 つ上げ、`inWork` を `00` にする。桁数は、999 までは 3 桁、1000 からは 4 桁、10000 からは 5 桁。4 桁以上を書けるのは Issue 7 だけ |
 | `issueDate` | 入力の日付で、`year`・`month`・`day` の 3 つの属性を書き換える |
 | `issueType` | 変えない。例外は、いまの値が `new` で、発行後の `issueNumber` が `002` 以降になるとき（`startRevision` で `new` を選んだ `001-NN`）。このときは入力の `issueType`（`changed`・`revised`・`status`）に書き換える |
 | `qualityAssurance` | 入力のとおりにする（RL-4）。`keep` なら変えない |
@@ -162,9 +220,9 @@ ROADMAP の段階 6（OSS の CSDB）も、前提になる作業にこの操作�
 | `issue-type-input-error` | `issueType` が要るのに無い、要らないのに渡された、受け付けられない値である。`000-NN` で `issueType` が `new` 以外のときも、これで断る |
 | `quality-assurance-input-error` | `qualityAssurance` が無い、または受け付けられない形である |
 | `multiple-quality-assurance` | `qualityAssurance` が 2 つ以上あり、入力が `keep` でない（どれを書き換えるかを決められない） |
-| `issue-number-overflow` | `issueNumber` が `99999`（XSD が 5 桁まで） |
-| `change-marks-need-issue-type` | 変更の印か `changeInline` があり、`issueType` が `changed`・`status`・`rinstate-*` のどれでもない（属性が無い場合を含む）。BREX-S1-00032 に当たる結果を作らない（RL-6） |
-| `reason-for-update-missing` | 発行後の `issueNumber` が `002` 以降で、`issueType` の属性があって値が `changed` 以外で、`reasonForUpdate` が 1 つも無い。BREX-S1-00038 に当たる結果を作らない（RL-6） |
+| `issue-number-overflow` | 発行後の `issueNumber` が、対象の Issue の XSD に書けない（Issue 4.0〜4.2 は `999` の次、Issue 7 は `99999` の次） |
+| `change-marks-need-issue-type` | 変更の印か `changeInline` があり、`issueType` が、対象の Issue で変更の印を持てる値でない（属性が無い場合を含む）。持てる値は、Issue 7 では `changed`・`status`・`rinstate-changed`・`rinstate-status`、Issue 4.0〜4.2 では `changed`・`rinstate-changed`。発行済みで変更の印を持つ DM のルール（Issue 7 の BREX-S1-00032）に当たる結果を作らない（RL-6） |
+| `reason-for-update-missing` | 発行後の `issueNumber` が `002` 以降で、`issueType` の属性があって値が `changed` 以外で、`reasonForUpdate` が 1 つも無い。BREX-S1-00038 に当たる結果を作らない（RL-6。この条件は 4 つの Issue で同じ） |
 
 `notes` で知らせるものの案です。断りません。
 
@@ -199,16 +257,18 @@ ROADMAP の段階 6（OSS の CSDB）も、前提になる作業にこの操作�
 | 発行 | `release_issue` を呼ぶ。書いた後は、新しいファイルを reader で読み直す |
 | 発行の後 | `check_references` と `reconcile_dml` を呼び、古い版を指す参照と DML とのずれを利用者に伝える。直すかどうかは利用者が決める |
 
-## 確定が要ること
+## 決めたこと（2026-11-29、利用者の決定。DECISIONS の D-44）
 
-| # | 項目 | 選択肢 | 提案 |
+RL-1〜RL-9 のすべてを、「決定」の列のとおりに決めました（19:17 JST。RL-6 を除いて提案のまま）。RL-6 は、Issue 4.0・4.1・4.2 の既定 BREX を確かめた結果を受けて、19:27 JST に「対象の Issue の既定 BREX に合わせて条件を変える」形に直しました。
+
+| # | 項目 | 選択肢 | 決定 |
 |---|---|---|---|
 | RL-1 | 関数とツールの名前 | A: `releaseIssue`・`release_issue`／B: `releaseRevision`・`release_revision`（`start_revision` と対にする）／C: `publishIssue`・`publish_issue` | A。最初の発行（`000-NN` → `001-00`）は改版ではないので、B の名前に合わない。仕様書の語は release と issue。C の publish は、Skill `s1000d-publish` と npm の公開の両方と紛れる |
 | RL-2 | `issueDate` の入力 | A: 必須にする／B: 省略したら実行した日を書き、`notes` で知らせる（`buildDataModule` と同じ）／C: 変えない | A。発行日の意味はプロジェクトが決める（BRDP-S1-00049）。既にある DM を直す経路では、値を補わない（D-31）。C は Chap 4.7 Para 2.1 に合わない |
 | RL-3 | `issueType` の入力 | A: 要るときだけ受け取る（`new` のまま始めた `001-NN`）。ほかのときに渡されたら断る／B: いつでも受け取り、渡されたら書き換える／C: いつも必須にする | A。`issueType` は `startRevision` で決めた値で、発行のときに変える理由が無い。B は、変更の印を付けた後に `revised` へ変えるような、印と合わない組を作れる |
 | RL-4 | 発行のときの `qualityAssurance` | A: 必須の入力にし、`unverified`／`firstVerification`（`verificationType` を添える）／`firstVerification` と `secondVerification`／`keep`（書かれているまま）のどれかを選んでもらう／B: 変えず、書かれている形を `notes` で知らせる／C: `unverified` なら断る | A。検証したという事実は、core が作らず、呼ぶ側が言ったことだけを書く。`keep` を値として選ばせるのは、「変えない」を黙って既定にしないため。C は、仕様書にも既定 BREX にも根拠が無い（Bike Samples にも `unverified` の発行済みの DM が 5 件ある） |
 | RL-5 | `startRevision` と `qualityAssurance` | A: `startRevision` に、省略できる入力 `qualityAssurance: "unverified"` を足す。省略時はいまと同じ（変えない）で、`notes` に Chap 3.7 Para 2.3 の決まりを書く／B: `startRevision` がいつも `unverified` に戻す／C: 何も足さず、発行のときの RL-4 だけで扱う | A。検証のやり直しが要るかは、変更の内容による（`status` の版や編集上の変更では、要らないことがある）。B は、いまの動きを変える。C だと、作業中の版が「検証済み」と書かれたまま CSDB に置かれる |
-| RL-6 | 発行する前に core が確かめる条件 | A: 確かめない。writer-mcp の検証の結果に任せる／B: 「変更の印と `issueType` の組」と「`reasonForUpdate` の有無」の 2 つを、発行後の番号で確かめて断る | B。上の「発行すると、新しく違反になる場合」の 2 つに当たる。`editContent` の `issue-type-not-markable` と同じ考え方で、既定 BREX に当たる結果を core が作らない。CSDB 製品が core を直接呼ぶときも、同じ結果になる |
+| RL-6 | 発行する前に core が確かめる条件 | A: 確かめない。writer-mcp の検証の結果に任せる／B: 「変更の印と `issueType` の組」と「`reasonForUpdate` の有無」の 2 つを、発行後の番号で確かめて断る | B。ただし、条件は対象の Issue の既定 BREX に合わせて変える（変更の印を持てる `issueType` は、Issue 7 と Issue 4.0〜4.2 で違う。上の「7. Issue 4.0・4.1・4.2 との違い」）。対象の Issue は、ほかの処理と同じに `schemaLocation` から読み分ける。上の「発行すると、新しく違反になる場合」の 2 つに当たる。`editContent` の `issue-type-not-markable` と同じ考え方で、既定 BREX に当たる結果を core が作らない。CSDB 製品が core を直接呼ぶときも、同じ結果になる |
 | RL-7 | writer-mcp が書き込まない条件 | A: いまのツールと同じ（XSD のエラーが増えた結果は書かない）／B: 発行では、XSD のエラーが 1 つでもある結果は書かない。BREX の違反は止めずに応答で返す／C: BREX の違反が 1 つでもあれば書かない | B。発行済みの版は、ほかの人が使う版になる。BREX の違反は、プロジェクトが受け入れているものがあり得るので（Bike Samples は 10 件の DM に 18 個）、止めずに見せる |
 | RL-8 | 発行した後の、作業中の版のファイル | A: 残す／B: 取り除く（`WritableCsdbSource` に取り除く操作を足す） | A。索引はいちばん新しい版を選ぶので、残っていても読み取りは変わらない。フォルダーと Git の CSDB では、利用者が取り除いてコミットできる。取り除く操作は、#15 の 8 件目（DM の削除）や段階 6 と一緒に決める |
 | RL-9 | ほかの DM・PM・DML が持つ、古い版への参照 | A: 変えず、`_notes` で `check_references` と `reconcile_dml` を案内する／B: 変えず、応答に「古い版を指している参照」の一覧を付ける／C: 書き換える | A。ほかの DM を書き換えると、その DM の改版になる。一覧は `check_references` が既に返す。DML は段階 5 で、発行済みの CSDB から CSL を作り直せるようにする |
@@ -217,7 +277,7 @@ ROADMAP の段階 6（OSS の CSDB）も、前提になる作業にこの操作�
 
 | 順 | 作業 | 置き場所 |
 |---|---|---|
-| 1 | RL-1〜RL-9 を決め、DECISIONS に書く（D-44 の見込み）。この 1 件の Issue を作る | docs/ |
+| 1 | ~~RL-1〜RL-9 を決め、DECISIONS に書く。この 1 件の Issue を作る~~ 済み（2026-11-29。D-44、#29） | docs/ |
 | 2 | `releaseIssue` と型、自作の DM のテスト（`000-NN` → `001-00`、`001-NN` → `002-00`、`new` のまま始めた版、断る場合） | lib/s1000d-core の `src/revision/` |
 | 3 | `startRevision` の `qualityAssurance` の入力（RL-5） | 同上 |
 | 4 | 配布物を使うテスト。Bike Samples の 107 件を `startRevision` → `releaseIssue` の順に通し、XSD のエラーと BREX-S1-00030・00032・00033・00036・00038 の違反が元の版より増えないことを確かめる | 同上（`S1000D_SPEC_TESTS=1`） |
@@ -232,7 +292,8 @@ ROADMAP の段階 6（OSS の CSDB）も、前提になる作業にこの操作�
 | 項目 | 内容 |
 |---|---|
 | `dmRef` の `issueInfo` の決まり | 参照に版を書くかどうか、書いた版が古くなったときの扱い（Chap 3.9.5.2.1.2）を読んでいない。RL-9 の A は、読まなくても成り立つ案（変えない）だが、`_notes` に書く文は読んでから決める |
-| ほかの版（Issue 4.0〜4.2）の同じ決まり | この文書は Issue 7 だけを読んだ。`issueInfo`・`issueDate`・`qualityAssurance` の形が Issue 4.x の XSD で同じかは、実装のときに XSD で確かめる |
+| 削除と復帰の作業中の版 | 削除・復帰でも作業中の版を経るかは、4 つの Issue のどれにも明記が無い。この文書の範囲の外だが、「目的」の図の点線はこの解釈で描いている |
+| Issue 4.x の配布物での動き | 決まりは仕様書・XSD・既定 BREX で読んだ（上の 7）。Issue 4.x の Bike data set を `startRevision` → `releaseIssue` に通すのは、実装のとき |
 | Chap 3.7 の残り | Para 2.4（レビューの流れの例）から後ろは読んでいない |
 | 同じ DMC の版が 3 つある CSDB | `005-00`・`005-01`・`006-00` が並んだ CSDB で、`verify_csdb`・`list_data_modules`・`reconcile_dml` がどう返すかを確かめていない。索引が新しい版を先に返すことは、コードで読んだだけ |
 | 4 桁の `issueNumber` | `formatDmcFileName` は `issueNumber` をそのまま名前に入れるので、4 桁でも名前は作れる見込み。確かめていない |
@@ -243,4 +304,6 @@ ROADMAP の段階 6（OSS の CSDB）も、前提になる作業にこの操作�
 | 項目 | 内容 |
 |---|---|
 | 索引の版の並べ方 | `csdb-index.ts` の `issueKey` は、`issueNumber` と `inWork` をつないだ文字列を比べている。3 桁どうしなら数の順と同じになるが、`999` と `1000` では文字列の順が逆になり、`999` の方を新しい版として選ぶ。`issueNumber` が 1000 を超える CSDB でだけ起きる。直すなら別の Issue にする |
+| Issue 4.x と、変更の印を持つ `status` の版 | 公開済みの `editContent` の `marking` は、`issueType` が `status`・`rinstate-status` の版にも印を付ける（Issue 7 の BREX-S1-00036 に合わせた）。Issue 4.0〜4.2 の既定 BREX では、変更の印を持つ `status` の版は違反になる。`issue-type-not-markable` の条件も、Issue に合わせて変える必要がある。発行の操作より前に起きるので、別の Issue にする |
+| Issue 4.0 と `001-01` の `reasonForUpdate` | Issue 4.0 の既定 BREX は、`issueNumber` が `001` の DM に `reasonForUpdate` があると、作業中でも違反にする。`001-00` から始めた `001-01` に `marking` で印を付けると `reasonForUpdate` が足されるので、この条件に当たる。Issue 4.1 では `001-00` だけが対象になり、Issue 4.2 からはルールが無い。いまの `start_revision`・`edit_data_module` で起きる。別の Issue にする |
 | `buildDataModule` と発行 | `buildDataModule` は、同じ DMC があると `NNN+1-00` を直接作る。作業中の版を経ないので、この文書の操作とは別の経路になる。どちらを使うかの案内は、Skill の手順に書く |
