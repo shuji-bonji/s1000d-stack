@@ -2,7 +2,7 @@
 
 - 書いた日: 2026-11-30（JST）
 - 対象の Issue: [shuji-bonji/s1000d-stack#33](https://github.com/shuji-bonji/s1000d-stack/issues/33)
-- 状態: 実装しました（2026-11-30 17:40 JST）。ローカルにコミット済みで、push と npm の公開はまだです。実装の内容と残りは「9. 実装の記録」にあります。
+- 状態: 実装し、公開しました（2026-11-30 19:55 JST）。#33 は閉じました。実装の内容と残りは「9. 実装の記録」にあります。
 
 > [!NOTE]
 > 1〜8 は、実装の前（2026-11-30 17:10 JST）に書いた内容のままです。「未決定」と書いた項目は、9 で決まっています。
@@ -149,11 +149,14 @@ Issue の状態: #29・#30・#31・#32 は閉じました。#15 は一覧とし�
 - verify-mcp 52 件、writer-mcp 88 件、reader-mcp 45 件（どれも配布物つき、スキップなし）。型検査・eslint・prettier も通りました。
 - 評価フォルダーの `work/RELEASE-2/` の DM（Issue 4.0）は、Issue 7 の配布物だけを指すと `schema-not-found`（`missingIssue: { needed: "4.0", found: ["7"] }`）、`specs/s1000d` の全体を指すと Issue 4.0 の XSD で `valid` になりました。
 
+### 公開したもの（2026-11-30 19:55 JST）
+
+- npm: core 0.25.0、verify-mcp 0.13.0、writer-mcp 0.14.0、reader-mcp 0.19.0。MCP 3 つは MCP Registry にも公開しました。
+- claude-plugins の台帳、Skill 4 つ、hub（`stack.json`、README の表、Stack リファレンス）を push しました。
+- #33 に実装の内容をコメントし、閉じました。
+
 ### 残っていること
 
-- **公開の順**: core は 0.25.0 として公開済みです（2026-11-30 18:05 JST）。verify・writer・reader の依存は `^0.25.0` にしました → `npm version minor` → 公開 → claude-plugins → Skill → hub の `generate-stack.mjs`・`generate-reference.mjs`（ツールの説明文が変わったので、Stack リファレンスの `.md` が変わります）。
-- **#33 を閉じる**: 公開の後に閉じます。実装の内容を #33 にコメントするかは、利用者が決めます。
 - **評価フォルダー**: `work/RELEASE-2/` を、Issue 4.0 の配布物を指定してやり直します。
 - **Project の文書**: この文書と `docs/design/verify-mcp.md` は Project に書きました。`docs/DECISIONS.md`（D-45）は大きさの上限で書けていません。`docs/design/writer-mcp.md`・`reader-mcp.md` は 1 文ずつの変更で、Project には書いていません。
-- **#34**（BREX）: 条件の確認から始めます。
-
+- **[#34](https://github.com/shuji-bonji/s1000d-stack/issues/34)**（BREX）: 条件の確認から始めます。
