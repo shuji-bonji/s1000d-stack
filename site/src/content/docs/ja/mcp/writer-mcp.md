@@ -290,6 +290,7 @@ flowchart LR
 | --- | --- |
 | `S1000D_SPEC_DIR` | S1000D の配布物を展開したフォルダー。XSD と既定 BREX をこの下から探します |
 | `S1000D_CSDB_DIR` | プロジェクトのデータモジュールが置かれたフォルダー。`:`（Windows は `;`）区切りで複数指定できます。BREX の連鎖・参照先・既存の版をここから探し、最初のフォルダーが書き込み先になります |
+| `S1000D_DEFAULT_ISSUE` | 新しく作るとき（`build_data_module`・`convert_manual`・`create_comment`）の既定の S1000D の版。`4.2`・`4.1.A` のように書きます。引数 `issue` を省いたときに使います |
 
 ```json
 {
@@ -307,6 +308,35 @@ flowchart LR
 ```
 
 ツールの引数 `csdbDirs` でフォルダーを指定することもできます（先頭が書き込み先）。渡したときは、そのフォルダーだけを使い、`S1000D_CSDB_DIR` と設定ファイルの `csdbDirs` は使いません（足し合わせません）。存在しないフォルダーは使わず、応答の `_notes` に書きます（先頭のフォルダーはまだ無くてもよく、`write: true` のときに作ります）。環境変数が無いときは、設定ファイル `~/.config/s1000d-stack/config.json`（`XDG_CONFIG_HOME` があればその下、`S1000D_CONFIG` で場所を変更可）の `specDir` と `csdbDirs` を読みます。書き方は[導入手順](/s1000d-stack/ja/guide/getting-started/)にあります。
+
+### 新しく作るときの S1000D の版
+
+`build_data_module`・`convert_manual`・`create_comment` が作る文書の S1000D の版（Issue 7、4.2 など）は、次の順で決まります。どの版を使うかはプロジェクトの決定なので、サーバーは選びません。
+
+1. ツールの引数 `issue`（`"4.2"`。パッチの版は英字まで書きます: `"4.1.A"`）
+2. 環境変数 `S1000D_DEFAULT_ISSUE`
+3. 設定ファイル `~/.config/s1000d-stack/config.json` の `defaultIssue`
+4. どれも無ければ Issue 7
+
+```json
+{
+  "specDir": "/path/to/s1000d",
+  "csdbDirs": ["/path/to/project/csdb"],
+  "defaultIssue": "4.2"
+}
+```
+
+応答の `_notes` に、作った版と、それが引数・設定・組み込みの既定のどれで決まったかを書きます。
+
+| 場合 | 動き |
+| --- | --- |
+| 設定の値が版として読めない（`"Issue 4.2"`、数の `4.2` など） | その値を使わず、Issue 7 で作ります。設定の誤りを `_notes` に書きます。`defaultIssue` は文字列で書いてください |
+| 設定した版の配布物が置かれていない | XML は返しますが、検証せず、書き込みません（`writeSkipped.reason` は `schema-issue-mismatch`） |
+| 設定した版に置けないものを下書きが含む | 組み立てずに `input-error` を返します。`error.detail` の末尾に、どの版で作ろうとしたかと、その版がどの設定から決まったかを添えます |
+
+:::note[既にある文書には使いません]
+この設定は、新しく作るときだけに使います。既にあるデータモジュールの検証・編集・改版・発行は、その文書自身の版で行います。CSDB には版の違うオブジェクトが同居でき、設定の版と違う版の文書も、断らずに扱います。既にある文書を別の版に書き換える操作はありません。
+:::
 
 既定は stdio です。`--http` を付けると Streamable HTTP（既定 `http://127.0.0.1:3000/mcp`。`--host` / `--port` / `--path` で変更）で起動し、CSDB 製品のサーバーや Web アプリから HTTP で呼べます。loopback に束縛したときは `Host` と `Origin` を localhost 系に限り、それ以外のアドレスでは検査しません。このサーバーはファイルを書き込めるので、認証の無い公開は避け、製品側のリバースプロキシや認証の後ろに置いてください。認証・権限・マルチテナントはサーバーでは持ちません（[CSDB 製品に組み込む](/s1000d-stack/ja/use-cases/embedding/)の「製品側に残す責務」）。
 

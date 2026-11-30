@@ -294,6 +294,30 @@ D-10・D-17 と同じく、処理は core に置き、writer-mcp はそれを呼
 
 brex-mcp・verify-mcp・reader-mcp と同じです。`S1000D_SPEC_DIR`（XSD・既定 BREX）と `S1000D_CSDB_DIR`（`csdbDirs` の既定）を読み、無ければ設定ファイル `~/.config/s1000d-stack/config.json`（D-25、core `resolveStackConfig`）を読みます。`--http`（段階 2.5 の作業 4）も同じ `src/http.ts` を写します。writer 固有の設定（`allocation`）は環境変数や設定ファイルに置かず、呼び出しごとに渡します（writer は状態を持たない）。
 
+### 新しく作るときの S1000D の Issue（0.15.0、D-46、#35）
+
+`build_data_module`・`convert_manual`・`create_comment` が作る文書の S1000D の Issue は、次の順で決めます（core の `resolveBuildIssue`）。
+
+| 順 | 出どころ | `source` |
+|---|---|---|
+| 1 | ツールの引数 `issue` | `argument` |
+| 2 | 環境変数 `S1000D_DEFAULT_ISSUE` | `env` |
+| 3 | 設定ファイルの `defaultIssue`（文字列） | `config` |
+| 4 | 組み込みの既定（Issue 7、core の `DEFAULT_BUILD_ISSUE`） | `default` |
+
+- 応答の `_notes` に、作った Issue と、それがどこから決まったかを書きます（`resolveBuildIssue` の `note`）。
+- 設定を読むのは writer-mcp です。core の `buildDataModule`・`buildComment` は設定を読まず、`options.issue` を省くと Issue 7 で作ります。
+- 英字の付いたパッチの版（`4.1.A`）も、引数と設定の両方で受け付けます（#36）。
+
+| 場合 | 扱い |
+|---|---|
+| 設定の値が Issue として読めない | 使わずに Issue 7 で作り、設定の誤りを `_notes` に書く（`resolveStackConfig` の `warnings`）。環境変数の値が読めないときは、設定ファイルの値を使う |
+| 設定した Issue の配布物が置かれていない | 作るが、XSD の検証は `schema-not-found`（`missingIssue`）になり、書き込まない（#33、D-45） |
+| 設定した Issue に置けないものを下書きが含む | 組み立てずに `input-error` を返す（D-43）。Issue を設定から決めたときは、`error.detail` の末尾に、作ろうとした Issue と、その出どころを添える |
+
+> [!IMPORTANT]
+> この設定は、新しく作るときだけに使います。既にある文書を扱うツール（`apply_fixes`・`edit_data_module`・`start_revision`・`add_reason_for_update`・`release_issue`・`extract_segments`・`apply_segments`）は、設定を読みません。文書の Issue と設定を照らして、編集や発行を断ることもしません。CSDB は、Issue の違うオブジェクトが同居し得るものとして扱います（D-46）。
+
 ## テスト
 
 | 内容 | 置き場所 |

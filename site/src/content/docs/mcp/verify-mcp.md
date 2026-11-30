@@ -74,6 +74,22 @@ Add the distribution of the issue in `missingIssue.needed` to validate the docum
 When the issue of the document or of the XSD cannot be read, the two cannot be compared. The only XSD present is then used, and `schema.issueNotCompared` (`document` / `schema` / `both`) is set. Whether that XSD is the one for the document's issue has not been checked.
 :::
 
+### A patch is a different issue from the issue it patches
+
+Some patches in the S1000D distributions replace the XSDs. The XSDs of a patch carry a different issue in their URL.
+
+| Declared by the document | Issue that is read | XSD that is used |
+| --- | --- | --- |
+| `S1000D_4-0` | `4.0` | The XML Schema Package of Issue 4.0 |
+| `S1000D_4-0-1`, `S1000D_4-0-2` | `4.0.1`, `4.0.2` | The patch of that name, in the "Patches" of the Issue 4.0 distribution |
+| `S1000D_4-1` | `4.1` | The XML Schema Package of Issue 4.1 |
+| `S1000D_4-1-A` | `4.1.A` | Patch 4.1.A, in the "Patches" of the Issue 4.1 distribution |
+
+- `4.1` and `4.1.A` are different issues. A document that declares `S1000D_4-1` is not validated against the XSDs of Patch 4.1.A, and the other way round. When only one of the two sets is present, a document of the other issue gets `schema-not-found` (`missingIssue`).
+- A patch is written with a third number up to Issue 4.0 (`4.0.1`) and with a letter from Issue 4.1 (`4.1.A`). Issues with a letter are told apart from 0.14.0; before that, `S1000D_4-1-A` was read as `4.1`.
+- In the distributions, Patch 4.1.A is the only one whose URL carries a letter. Patches 4.1.B, C and E contain no XSD, and their default BREX data modules also declare `S1000D_4-1-A`. The patches of Issue 4.2, 5.0 and 6 keep the URL of the issue they patch.
+- When `"4.1.A"` is passed as the argument `issue`, the document is validated against the XSDs of Patch 4.1.A even if it declares another issue. The result then says nothing about the issue the document itself declares.
+
 ## Reading the fix suggestions
 
 The response of `suggest_fixes` contains the verification status (`verification`) and the list of fix suggestions (`fixes`). Each fix suggestion has the following fields.

@@ -290,6 +290,7 @@ These versions belong to the process that is answering now, not to the package i
 | --- | --- |
 | `S1000D_SPEC_DIR` | The folder where the S1000D distribution was extracted. The XSD and the default BREX are looked up under it |
 | `S1000D_CSDB_DIR` | The folder that holds the project's data modules. Several folders can be given, separated by `:` (`;` on Windows). The BREX chain, reference targets and existing issues are looked up here, and the first folder is where files are written |
+| `S1000D_DEFAULT_ISSUE` | The default S1000D issue for new documents (`build_data_module`, `convert_manual`, `create_comment`), written like `4.2` or `4.1.A`. It is used when the argument `issue` is omitted |
 
 ```json
 {
@@ -307,6 +308,35 @@ These versions belong to the process that is answering now, not to the package i
 ```
 
 Folders can also be given with the tool argument `csdbDirs` (the first one is where files are written). When it is given, only those folders are used; `S1000D_CSDB_DIR` and `csdbDirs` in the config file are not used (they are not added together). Folders that do not exist are skipped and listed in `_notes` of the response (the first folder may not exist yet; it is created with `write: true`). When the environment variables are not set, the server reads `specDir` and `csdbDirs` from the config file `~/.config/s1000d-stack/config.json` (under `XDG_CONFIG_HOME` if it is set; `S1000D_CONFIG` changes the location). See [Getting started](/s1000d-stack/guide/getting-started/) for the format.
+
+### The S1000D issue of new documents
+
+The S1000D issue (Issue 7, 4.2 and so on) of a document built by `build_data_module`, `convert_manual` or `create_comment` is decided in the order below. Which issue to use is the project's decision, so the server does not choose one.
+
+1. The tool argument `issue` (`"4.2"`; write a patch with its letter: `"4.1.A"`)
+2. The environment variable `S1000D_DEFAULT_ISSUE`
+3. `defaultIssue` in the config file `~/.config/s1000d-stack/config.json`
+4. Issue 7, when none of them is given
+
+```json
+{
+  "specDir": "/path/to/s1000d",
+  "csdbDirs": ["/path/to/project/csdb"],
+  "defaultIssue": "4.2"
+}
+```
+
+`_notes` of the response says which issue was used and where it came from: the argument, the setting, or the built-in default.
+
+| Case | What happens |
+| --- | --- |
+| The configured value is not an issue (`"Issue 4.2"`, the number `4.2`) | The value is not used and the document is built for Issue 7. `_notes` reports the setting as wrong. Write `defaultIssue` as a string |
+| The distribution of the configured issue is not present | The XML is returned, but it is not validated and not written (`writeSkipped.reason` is `schema-issue-mismatch`) |
+| The draft contains something that cannot be placed in the configured issue | Nothing is built and `input-error` is returned. The end of `error.detail` says which issue the document was to be built for and which setting that issue came from |
+
+:::note[Not used for existing documents]
+This setting is used only when a new document is built. An existing data module is verified, edited, revised and released in its own issue. A CSDB can hold objects of different issues, and a document whose issue differs from the setting is handled without being refused. There is no operation that rewrites an existing document to another issue.
+:::
 
 The default is stdio. With `--http` the server starts over Streamable HTTP (default `http://127.0.0.1:3000/mcp`; change it with `--host` / `--port` / `--path`), so a CSDB product's server or a web application can call it over HTTP. When bound to a loopback address, `Host` and `Origin` are limited to localhost names; on any other address they are not checked. This server can write files, so do not expose it without authentication: put it behind the product's reverse proxy or authentication. Authentication, authorization and multi-tenancy are not part of the server (see "What stays with the product" in [Embedding in a CSDB product](/s1000d-stack/use-cases/embedding/)).
 
