@@ -297,7 +297,7 @@ D-33 の R-6 で最初の版から外した「発行の操作」の決定。2026
 
 ### D-45 文書の版と違う版の XSD では検証せず、足りない版を返す。そのとき writer-mcp は書き込まない（2026-11-30）
 
-[#33](https://github.com/shuji-bonji/s1000d-stack/issues/33) の決定。2026-11-30 に、利用者が案 B（検証せずに `schema-not-found` を返す）と、下の 3 点を決めた。実装済み（core 0.24.0、verify-mcp 0.13.0、writer-mcp 0.14.0、reader-mcp 0.19.0。公開は未）。
+[#33](https://github.com/shuji-bonji/s1000d-stack/issues/33) の決定。2026-11-30 に、利用者が案 B（検証せずに `schema-not-found` を返す）と、下の 3 点を決めた。実装済み（core 0.25.0（0.24.0 は公開していない）、verify-mcp 0.13.0、writer-mcp 0.14.0、reader-mcp 0.19.0。公開は未）。
 
 - **決めたこと**: `locateXsd` は、文書の版（`options.issue`、無ければ `xsi:noNamespaceSchemaLocation` の `S1000D_<版>`）と、`brex.xsd` から読んだ XSD の版が同じ候補だけを使う。`xml_schema_flat/` の候補が 1 つだけでも、版が違えば `issue-mismatch` で断る。`verifyDataModule` の `schema.state` は `schema-not-found` になる。
 - **理由**: Issue 4.0 の文書が従うのは Issue 4.0 の XSD で、Issue 7 の XSD に通っても Issue 4.0 に沿っていることは分からない。これまでは、候補が 1 つなら版を比べずに使い、`status: "valid"` を返していた。`target.issue` と `schema.issue` を見比べない限り、別の版で検証したことに気付けなかった。Issue 7 の配布物だけを置いて Issue 4.x の文書を扱うのは、参照するべき基準を使っていない状態なので、ツールは「検証できていない」と返して必要な版を伝える。

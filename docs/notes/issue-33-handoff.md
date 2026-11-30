@@ -134,7 +134,7 @@ Issue の状態: #29・#30・#31・#32 は閉じました。#15 は一覧とし�
 
 | リポジトリ | 版 | 変えたこと |
 |---|---|---|
-| `lib/s1000d-core` | 0.23.0 → 0.24.0 | `locateXsd` は、候補が 1 個でも版が違えば `issue-mismatch` で断り、`missingIssue`（`{ needed, found }`）を返します。`VerificationStatus.schema` に `missingIssue` と `issueNotCompared` を足しました。注記の文を作る `schemaIssueNotes`・`missingIssueHowTo` と、入手先の `S1000D_DOWNLOADS_URL` を足しました |
+| `lib/s1000d-core` | 0.23.0 → 0.25.0（0.24.0 は公開していません。手で 0.24.0 に上げたあとに `npm version minor` が重なりました） | `locateXsd` は、候補が 1 個でも版が違えば `issue-mismatch` で断り、`missingIssue`（`{ needed, found }`）を返します。`VerificationStatus.schema` に `missingIssue` と `issueNotCompared` を足しました。注記の文を作る `schemaIssueNotes`・`missingIssueHowTo` と、入手先の `S1000D_DOWNLOADS_URL` を足しました |
 | `mcp/s1000d-verify-mcp` | 0.12.0 → 0.13.0（CHANGELOG のみ。`npm version` はまだ） | `_notes` に、足りない版と配布物を置くまでの操作を書きます。`verify_csdb` に `missingSchemaIssues` と `totals.schemaIssueMismatch` を足しました。`list_schemas` の `example` は、見つかった先頭の版を例にします |
 | `mcp/s1000d-writer-mcp` | 0.13.0 → 0.14.0（同上） | 版の食い違いのときは、どのツールも書きません。`convert_manual` は原本もコピーしません。注記は `src/server.ts` の `responseText` で足します。古い注記（`issueNotes`）は無くしました |
 | `mcp/s1000d-reader-mcp` | 0.18.0 → 0.19.0（同上） | reader も `verification` を返すので、依存を上げ、同じ注記を足しました |
@@ -151,7 +151,7 @@ Issue の状態: #29・#30・#31・#32 は閉じました。#15 は一覧とし�
 
 ### 残っていること
 
-- **公開の順**: core 0.24.0 を公開 → verify・writer・reader で `npm install`（`package-lock.json` はまだ 0.24.0 を指していません。`package.json` の依存だけ `^0.24.0` にしてあります）→ `npm version minor` → 公開 → claude-plugins → Skill → hub の `generate-stack.mjs`・`generate-reference.mjs`（ツールの説明文が変わったので、Stack リファレンスの `.md` が変わります）。
+- **公開の順**: core は 0.25.0 として公開済みです（2026-11-30 18:05 JST）。verify・writer・reader の依存は `^0.25.0` にしました → `npm version minor` → 公開 → claude-plugins → Skill → hub の `generate-stack.mjs`・`generate-reference.mjs`（ツールの説明文が変わったので、Stack リファレンスの `.md` が変わります）。
 - **#33 を閉じる**: 公開の後に閉じます。実装の内容を #33 にコメントするかは、利用者が決めます。
 - **評価フォルダー**: `work/RELEASE-2/` を、Issue 4.0 の配布物を指定してやり直します。
 - **Project の文書**: この文書と `docs/design/verify-mcp.md` は Project に書きました。`docs/DECISIONS.md`（D-45）は大きさの上限で書けていません。`docs/design/writer-mcp.md`・`reader-mcp.md` は 1 文ずつの変更で、Project には書いていません。
