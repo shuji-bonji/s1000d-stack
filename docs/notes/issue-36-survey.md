@@ -3,7 +3,7 @@
 - 書いた日: 2026-12-01 00:40（JST）
 - 対象の Issue: [shuji-bonji/s1000d-stack#36](https://github.com/shuji-bonji/s1000d-stack/issues/36)
 - 前提: `docs/notes/issue-35-36-handoff.md` の「3. #36」、`docs/DECISIONS.md` の D-46
-- 状態: 調査を終え、core の実装とテストまで行いました（未コミットのときは 7 を見てください）。MCP・Skill・サイトは、まだ変えていません。
+- 状態: 調査と実装を終え、公開しました（2026-12-01）。core 0.26.0、verify-mcp 0.14.0、writer-mcp 0.15.0、reader-mcp 0.20.0。#35 と同じ版にまとめています（7）。
 
 > [!NOTE]
 > この文書では、仕様書と XSD の版を「S1000D の Issue」または「版」、データモジュール自身の版を「発行番号」と書き分けます。配布物の文書の文章は写していません（D-03）。
@@ -108,16 +108,22 @@ Issue 4.1 の配布物を置いた環境だけが対象です。
 
 ## 6. 残っていること
 
-- **MCP**: verify-mcp・writer-mcp・reader-mcp は、core の依存を上げると結果が変わります。verify-mcp の `issue` の説明文と、writer-mcp の `issueArg` の誤りの文（`4.1.A` を例に足す）を見直します。reader-mcp は、`issue` の値が変わるだけの見込みです。
 - **#34（BREX の版）**: 既定 BREX を版で選ぶときに、`4.1.A` を宣言した文書に Issue 4.1 の既定 BREX（システム差異コード `E`）を当てる対応が要ります。`baseIssueOfPatch` が使えます。
 - **#25**: Issue 4.1 の `xml-schema-flat/` と `xml-schema-package/Schemas/` のどちらを使うべきか（3）。
-- **文書**: `docs/design/verify-mcp.md` の XSD の選び方、サイトのリファレンス（ja・en）。
+- **文書**: `docs/design/verify-mcp.md` の XSD の選び方に、パッチの版の扱いを書いていません。サイトの verify-mcp のページ（ja・en）には書きました。
 - **未確認**: Issue 5.0・6 の配布物は zip の中身を見ただけで、`specs/s1000d/` には展開していません。`issueRulesFor` の `checked` は、Issue 5.0・6 では今も `false` です。#36 の本文は、このチャットからは読めませんでした（GitHub の API への接続が許可されませんでした）。引き継ぎの内容をもとに進めています。
 
-## 7. リポジトリの状態（2026-12-01 00:40 JST）
+## 7. 公開したもの（2026-12-01）
 
-| リポジトリ | 状態 |
-|---|---|
-| `lib/s1000d-core` | 9 ファイルを変更。`CHANGELOG.md` に `0.26.0（未公開）` の見出しを足しました。`package.json` の版は上げていません（#35 と同じ版にまとめます） |
-| hub（s1000d-stack） | この文書を足しました |
-| MCP・Skill | 変更なし |
+#36 と #35（新しく作るときの既定の Issue の設定）を、1 回の core の版にまとめました。
+
+| リポジトリ | 版 | #36 に関わる内容 |
+|---|---|---|
+| `lib/s1000d-core` | 0.26.0 | 4 の表の変更 |
+| `mcp/s1000d-verify-mcp` | 0.14.0 | 依存の更新、引数 `issue` の説明にパッチの版の書き方を追加 |
+| `mcp/s1000d-writer-mcp` | 0.15.0 | 依存の更新、引数 `issue` の入力スキーマが `4.1.A` を受け付ける（#35 の実装も同じ版） |
+| `mcp/s1000d-reader-mcp` | 0.20.0 | 依存の更新だけ |
+| Skill | publish 0.8.0、experience-to-s1000d 0.1.7、review 0.1.4 | パッチの版は英字まで書くこと（#35 の手順と同じ版）。この文書を書いた時点では、コミット済みで未 push |
+| hub | — | サイトの verify-mcp・writer-mcp のページ（ja・en）、Stack リファレンス。同じく未 push |
+
+brex-mcp（core `^0.20.0`）は変えていません。
