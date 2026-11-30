@@ -312,7 +312,7 @@ D-33 の R-6 で最初の版から外した「発行の操作」の決定。2026
 
 ### D-46 CSDB は S1000D の Issue の違うオブジェクトが同居し得るものとして扱い、別の Issue への書き換えは当面想定しない（2026-11-30）
 
-2026-11-30 22:06〜23:06 に、利用者と決めた。D-45（[#33](https://github.com/shuji-bonji/s1000d-stack/issues/33)）の続き。未実装（[#35](https://github.com/shuji-bonji/s1000d-stack/issues/35)）。
+2026-11-30 22:06〜23:06 に、利用者と決めた。D-45（[#33](https://github.com/shuji-bonji/s1000d-stack/issues/33)）の続き。実装済み（[#35](https://github.com/shuji-bonji/s1000d-stack/issues/35)・[#36](https://github.com/shuji-bonji/s1000d-stack/issues/36)。core 0.26.0、verify-mcp 0.14.0、writer-mcp 0.15.0、reader-mcp 0.20.0。2026-12-01）。
 
 > [!NOTE]
 > この決定では、仕様書と XSD の版を「S1000D の Issue」、データモジュール自身の版を「発行番号」「発行情報」（`issueInfo` の `issueNumber` と `inWork`）と書き分ける。2 つは互いに独立している。
@@ -332,6 +332,20 @@ D-33 の R-6 で最初の版から外した「発行の操作」の決定。2026
 - **確かめていないこと**: 「PM の Issue が、指す先の DM の Issue を決める」という決まりは、Issue 7 の本文の語句の検索では見つからなかった（Chap 4.9 と Chap 7.4.1 は通読していない）。適用性の表（ACT・CCT・PCT）の Issue ごとの違い。Issue だけを変えて技術的な内容を変えない書き直しで、発行番号を上げる必要があるか。
 - **採らなかった案**: プロジェクトが使う Issue を宣言し、違う Issue への書き込みを既定で断る案。既存のオブジェクトをそのままの Issue で編集するのが正しい動きなので、断る理由が無くなった。CSDB の設定の変更に合わせて全体を変換する案。機械的に変換できない箇所があり、既定 BREX の DMC も変わり、すでに外に出たデータと同じ名前で中身の違うファイルができる。
 - **段階 6（OSS の CSDB、D-40）への要件**: S1000D の Issue を、オブジェクト 1 件ごとの列として持つ。CSDB 全体に 1 つではない。今のフォルダーの CSDB の層（`CsdbSource`・`CsdbIndex`）は Issue を持たず、Issue はファイルを開かないと分からない。
+
+### D-47 既定 BREX は、文書の S1000D の Issue に合わせて扱う。違う Issue の既定 BREX には照合しない（2026-12-01）
+
+2026-12-01 02:17〜02:51 に、利用者と決めた。D-45（XSD）と同じ考え方を、既定 BREX に当てはめる（[#34](https://github.com/shuji-bonji/s1000d-stack/issues/34)）。調査は [notes/issue-34-survey.md](./notes/issue-34-survey.md)。実装は core 0.27.0。
+
+- **新しく作る文書の `brexDmRef`（Q1）**: 作る Issue の既定 BREX だけを書く。作る Issue の既定 BREX が無ければ、別の Issue のものを代わりにしない（`brexDmRef` を省く。comment は入力の誤り）。これまでは、Issue の違う配布物を並べて置くと、先に見つかった既定 BREX を書いていた（Issue 7 の文書に Issue 4.0 の既定 BREX）。
+- **連鎖の中の既定 BREX の Issue が、文書の Issue と違うとき（Q2）**: その層に照合しない。`brex.state` は `incomplete` にし、`brex.missingIssue`（`needed` は文書の Issue、`found` は連鎖がつながっていた既定 BREX の Issue）を返す。違う Issue の既定 BREX に通っても、文書の Issue の決まりに沿っていることは分からないため。
+- **連鎖が既定 BREX に届かないとき（Q3）**: 照合は行い、`passed` のままにする。既定 BREX の層が無いことを、`brex.defaultBrexReached: false` と `_notes` で知らせる。自分自身を参照する自作の BREX で連鎖を終える運用を、断らないため。
+- **プロジェクトの BREX のスキーマの Issue が、文書と違うとき（Q4）**: 何もしない。BREX のデータモジュール自身の Issue は、CSDB のオブジェクトの Issue の 1 つで、文書と違ってよい（D-46）。決まりの中身が Issue に依存するのは、既定 BREX の層だけと考える。
+- **`brexDmRef` の発行番号（Q5）**: この決定では扱わない。解決器は、これまでどおり DMC だけで探し、発行番号のいちばん大きいものを使う。別の Issue にする。
+- **Issue の比べ方**: パッチを外した元の Issue で比べる（`4.1` と `4.1.A`、`4.0.1` と `4.0.2` は同じ）。Issue 4.0 の配布物には `S1000D_4-0` を宣言する既定 BREX が無く（あるのは Patch 4.0.1 と Patch 4.0.2 のもの）、Issue 4.1 の最新の既定 BREX は `S1000D_4-1-A` を宣言しているため、パッチの単位では文書と一致しない。XSD（D-46・#36）は、パッチの単位まで比べる。既定 BREX と XSD で、比べ方が違う。
+- **書き込み**: BREX の `incomplete` は、writer-mcp の書き込みを止めない。書き込みの条件は、これまでどおり XSD の結果（D-45）。
+- **仕様書で確かめたこと**（Issue 7）: 既定 BREX は、その Issue の仕様書に一般に当てはまる決まりを書いたもので、DMC のシステム差異コードで Issue ごとに区別する（Chap 4.10.3）。層になった BREX の連鎖は、既定 BREX で終わる（Chap 4.10.2 Para 2.2）。データモジュールは、1 つの BREX と、そこからたどる層に従って書かれる（Chap 4.10.2 Para 2）。文書の Issue と違う Issue の既定 BREX に連鎖がつながる場合を、認める記述も禁じる記述も見つからなかった（Chap 4.10 は通読していない）。
+- **採らなかった案**: 違う Issue の既定 BREX でも照合し、Issue が違うことを知らせるだけにする案（#34 の案 2）。`passed` が残るので、D-45 で採らなかった案 A と同じ弱点がある。連鎖が既定 BREX に届かないときを `incomplete` にする案。自作の BREX で連鎖を終える運用の結果が、すべて `incomplete` になる。
 
 ## 未決事項
 
