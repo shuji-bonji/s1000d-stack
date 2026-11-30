@@ -48,7 +48,7 @@ The 6 tools of [s1000d-reader-mcp](/s1000d-stack/mcp/reader-mcp/) 0.18.0.
 
 ## s1000d-writer-mcp
 
-The 10 tools of [s1000d-writer-mcp](/s1000d-stack/mcp/writer-mcp/) 0.12.0.
+The 10 tools of [s1000d-writer-mcp](/s1000d-stack/mcp/writer-mcp/) 0.13.0.
 
 | Tool | Summary |
 | --- | --- |

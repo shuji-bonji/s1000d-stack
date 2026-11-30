@@ -48,7 +48,7 @@ S1000D Stack の MCP サーバー 4 つが持つツール 28 個を、1 つ 1 �
 
 ## s1000d-writer-mcp
 
-[s1000d-writer-mcp](/s1000d-stack/ja/mcp/writer-mcp/) 0.12.0 のツール 10 個です。
+[s1000d-writer-mcp](/s1000d-stack/ja/mcp/writer-mcp/) 0.13.0 のツール 10 個です。
 
 | ツール | 概要 |
 | --- | --- |
