@@ -175,7 +175,7 @@ flowchart LR
 
 ### 変更の印を付ける（`edit_data_module` の `marking`）
 
-`marking` を渡すと、編集した場所に変更の印を付けます。印を付けられるのは、作業中の版で、`issueType` が `changed`・`status`・`rinstate-changed`・`rinstate-status` のときだけです。
+`marking` を渡すと、編集した場所に変更の印を付けます。印を付けられるのは、作業中の版で、`issueType` が変更の印を持てる値のときだけです。持てる値は、データモジュールの S1000D の版で違います。Issue 7 では `changed`・`status`・`rinstate-changed`・`rinstate-status`、Issue 4.0〜4.2 では `changed`・`rinstate-changed` です（0.13.0 から、版に合わせて判定します）。
 
 | 編集 | 付く印 |
 | --- | --- |
@@ -194,6 +194,7 @@ flowchart LR
 - 節点を別の内容に置き換えるときは、同じ呼び出しで、元の節点の `remove` と、その隣への `insert` を渡します。元の節点は `delete` の印で残り、新しい節点に `add` の印が付きます。
 - 応答の `reasonForUpdate`（`added` が `true` なら、この呼び出しで足したもの）と `changes[].mark` に、印が指す理由と付けた印を返します。
 - サーバーは、理由の文・`updateReasonType`・`changeMark` を補いません。
+- 断らずに行った操作の結果が、その S1000D の版の決まりに違反すると分かっているときは、応答の `knownViolations[]` と、`VIOLATION` で始まる `_notes` の文で知らせます（0.13.0 から）。いま返すのは 1 種類です。Issue 4.0 系は、発行番号が `001` のデータモジュールに更新の理由を置くことを、作業中の版でも認めていません。`001-00` を直した版に変更の印を付けるには理由が要るので、サーバーは理由を足したうえで、違反であることを返します。`002-00` として発行すると、この違反は無くなります。
 
 ### 更新の理由だけを足す（`add_reason_for_update`）
 

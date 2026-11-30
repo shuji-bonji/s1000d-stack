@@ -175,7 +175,7 @@ flowchart LR
 
 ### Adding change markup (`marking` of `edit_data_module`)
 
-With `marking`, the server adds change markup to the edited places. Change markup can be added only to an in-work issue whose `issueType` is `changed`, `status`, `rinstate-changed` or `rinstate-status`.
+With `marking`, the server adds change markup to the edited places. Change markup can be added only to an in-work issue whose `issueType` is a value that may carry change markup. Those values depend on the S1000D issue of the data module: `changed`, `status`, `rinstate-changed` and `rinstate-status` in Issue 7, and `changed` and `rinstate-changed` in Issue 4.0 to 4.2 (from 0.13.0, the server checks this by the issue of the document).
 
 | Edit | Markup that is added |
 | --- | --- |
@@ -194,6 +194,7 @@ With `marking`, the server adds change markup to the edited places. Change marku
 - To replace a node with other content, pass in the same call a `remove` of the original node and an `insert` beside it. The original node is kept with `delete` markup, and the new node gets `add` markup.
 - `reasonForUpdate` of the response (`added: true` means it was added in this call) and `changes[].mark` return the reason the markup refers to and the markup that was added.
 - The server does not fill in the text of the reason, `updateReasonType` or `changeMark`.
+- When an operation was done although its result is known to violate a rule of that S1000D issue, the response says so in `knownViolations[]` and in a `_notes` sentence that starts with `VIOLATION` (from 0.13.0). One kind is reported now. Issue 4.0 does not allow a reason for update in a data module whose issue number is `001`, in-work issues included. Change markup on an issue made from `001-00` needs a reason, so the server adds the reason and reports the violation. The violation ends when the issue is released as `002-00`.
 
 ### Adding only a reason for update (`add_reason_for_update`)
 
