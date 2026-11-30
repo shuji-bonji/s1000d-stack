@@ -21,7 +21,8 @@ description: LLM が XML を書かずにデータモジュールを作り、検�
 | [`convert_manual`](/s1000d-stack/ja/reference/stack/writer/convert-manual/) | 体験型マニュアル（[`@shuji-bonji/experiential-manual-model`](https://www.npmjs.com/package/@shuji-bonji/experiential-manual-model)）を、Topic ごとのデータモジュールとパブリケーションモジュール 1 件に変換します。各データモジュールは `build_data_module` と同じ流れで組み立てて検証します。データモジュール・パブリケーションモジュール・ICN の相互の参照は、CSDB に今回作ったデータモジュールを重ねた上で解決します。変換で表せなかったものは `notRepresented` に件数で返します |
 | [`apply_fixes`](/s1000d-stack/ja/reference/stack/writer/apply-fixes/) | 既存のデータモジュールに、`fixes[]` で返した候補の中から選んだ修正を適用します。選択は候補の写しでなければならず、候補の外の値や範囲に合わない値は、理由を付けて `rejected[]` に入れます。適用後に再検証します |
 | [`edit_data_module`](/s1000d-stack/ja/reference/stack/writer/edit-data-module/) | 既にある手順・説明のデータモジュールに、節点を足す・取り除く・移す編集を行います。場所は `location.path` で指し、足す節点は下書きの節点（`step`・`para`・`admonition`・`listItem`）で渡します。元の文字列の編集した範囲だけを書き換え、ほかは 1 文字も変えません。`marking` を渡さなければ、版と変更の印（`changeType` など）は変えません。`marking` を渡すと、作業中の版に変更の印を付けます。編集で XSD のエラーが増えた結果は書き込みません |
-| [`start_revision`](/s1000d-stack/ja/reference/stack/writer/start-revision/) | 発行済みのデータモジュールから、作業中の版を始めます。`inWork` を `01` にし、`issueNumber` はそのまま、`issueType` は渡された値（`changed`・`revised`・`status`。サーバーは選びません）にします。前の版の変更の印と更新の理由を消し、`changeType="delete"` の要素を取り除きます。発行済みの版は変えず、作業中の版を新しいファイルとして書きます。`reason` を渡すと、同じ呼び出しで更新の理由を 1 つ足します |
+| [`start_revision`](/s1000d-stack/ja/reference/stack/writer/start-revision/) | 発行済みのデータモジュールから、作業中の版を始めます。`inWork` を `01` にし、`issueNumber` はそのまま、`issueType` は渡された値（`changed`・`revised`・`status`。サーバーは選びません）にします。前の版の変更の印と更新の理由を消し、`changeType="delete"` の要素を取り除きます。発行済みの版は変えず、作業中の版を新しいファイルとして書きます。`reason` を渡すと、同じ呼び出しで更新の理由を 1 つ足します。`qualityAssurance: "unverified"` を渡すと、品質保証の状態を「検証していない」に戻します |
+| [`release_issue`](/s1000d-stack/ja/reference/stack/writer/release-issue/) | 作業中の版を発行します。`issueNumber` を 1 つ上げ、`inWork` を `00` にし、`issueDate` を渡された日付にします。`issueDate` と `qualityAssurance` は必須で、サーバーは補いません。作業中の版は変えず、発行済みの版を新しいファイルとして書きます。発行すると既定 BREX の違反になる組は、何も変えずに断ります |
 | [`add_reason_for_update`](/s1000d-stack/ja/reference/stack/writer/add-reason-for-update/) | 作業中の版の識別・状態部に、更新の理由（`reasonForUpdate`）を 1 つ足します。本文には触らず、変更の印も付けません。変更の印を付けない変更（編集上の変更 `urt01`、`issueType` が `revised`・`status` の版）の理由を書くときに使います |
 | [`create_comment`](/s1000d-stack/ja/reference/stack/writer/create-comment/) | コメントデータモジュール（`comment`）を組み立てて検証します。連番は、省略すると CSDB の次の番号になります |
 | [`extract_segments`](/s1000d-stack/ja/reference/stack/writer/extract-segments/) | データモジュールから、人が読む文（題名・段落・手順・警告・表のセル・図の題）を翻訳用に取り出します。インライン要素は `{1}` `{2}` の記号に置き換え、骨組みの照合に使う `skeletonHash` を返します |
@@ -98,6 +99,7 @@ XSD・BREX・参照の各工程の状態です。形と意味は [s1000d-verify-
 - `edit_data_module` も、`path` を渡して `write: true` にすると、そのファイルを直接書き換えます（版を変えないので、ファイル名は変わりません）。編集で XSD のエラーが増えた結果と、取り除いた `id` をほかのデータモジュールが指している結果は、`allowInvalid: true` を渡しても書きません。
 - `start_revision` は、`write: true` のとき、作業中の版を新しいファイル名で書きます。`path` を渡したときは同じフォルダーに、`xml` を渡したときは最初のフォルダーに書きます。発行済みの版のファイルは変えません。同じ名前のファイルがあれば `write-conflict` です。
 - `add_reason_for_update` は、`path` を渡して `write: true` にすると、そのファイルを直接書き換えます。
+- `release_issue` は、`write: true` のとき、発行済みの版を新しいファイル名で書きます。書く場所は `start_revision` と同じです。作業中の版のファイルは変えず、取り除きもしません。XSD のエラーが 1 つでもある結果は書きません（`allowInvalid` は受け取りません）。
 - 書いたパスは、応答の `written[]` に入ります。
 
 ## 既にあるデータモジュールの構造を編集する
@@ -150,7 +152,7 @@ flowchart LR
 
 ## 発行済みのデータモジュールを直す
 
-S1000D では、発行済みのデータモジュール（`issueInfo` の `inWork` が `00`）を直すときに、作業中の版へ進め、変更した場所に変更の印を付け、識別・状態部に更新の理由（`reasonForUpdate`）を書きます。0.6.0 から、そのための入口が 3 つあります。
+S1000D では、発行済みのデータモジュール（`issueInfo` の `inWork` が `00`）を直すときに、作業中の版へ進め、変更した場所に変更の印を付け、識別・状態部に更新の理由（`reasonForUpdate`）を書きます。0.6.0 から、そのための入口が 3 つあります。0.12.0 から、直した作業中の版を発行する入口（`release_issue`）があります。
 
 ```mermaid
 flowchart LR
@@ -158,6 +160,8 @@ flowchart LR
   B -->|"edit_data_module<br/>marking.reason"| C["変更の印と<br/>更新の理由が付く"]
   C -->|"edit_data_module<br/>marking.reasonRefId"| C
   B -->|"add_reason_for_update"| D["更新の理由だけが<br/>増える"]
+  C -->|"release_issue"| E["発行済みの版<br/>013-00（新しいファイル）"]
+  D -->|"release_issue"| E
 ```
 
 ### 作業中の版を始める（`start_revision`）
@@ -167,6 +171,7 @@ flowchart LR
 - 前の版の変更の印（`changeType`・`changeMark`・`reasonForUpdateRefIds`）と更新の理由を消し、`changeType="delete"` の要素を取り除きます。消した数と、取り除いた要素の場所は、応答の `removed` に入ります。
 - `issueType` が `revised`・`status` の版は、更新の理由が 1 つも無い状態で始まります。発行番号が `002` 以降のときは、既定 BREX の BREX-S1-00038 に違反するので、`reason` を渡して、同じ呼び出しで理由を 1 つ足してください。理由を足せないときは、版も始めません。
 - 既に作業中の版（`already-in-work`）と、`issueType` が `deleted` の版（`deleted-issue`）は断ります。
+- `qualityAssurance: "unverified"` を渡すと、品質保証の状態を「検証していない」（`unverified`）に戻します（0.12.0 から）。S1000D には、変更して検証のやり直しが要るデータモジュールは `unverified` に戻す、という決まりがあります。やり直しが要るかは書き手が決めるので、省いたときは品質保証の状態を変えません。
 
 ### 変更の印を付ける（`edit_data_module` の `marking`）
 
@@ -194,9 +199,37 @@ flowchart LR
 
 作業中の版の識別・状態部に、更新の理由を 1 つ足します。本文には触らず、変更の印も付けません。編集上の変更（`urt01`）の理由と、`issueType` が `revised`・`status` の版の理由に使います。発行済みの版は `released-issue` で断ります。`path` を渡して `write: true` にすると、そのファイルを直接書き換えます。
 
+### 作業中の版を発行する（`release_issue`）
+
+0.12.0 から使えます。作業中の版（`inWork` が `00` でないデータモジュール・パブリケーションモジュール）から、発行済みの版を作ります。
+
+- 結果は、`issueNumber` が 1 つ上がり、`inWork` が `00` の、新しい文書です（`012-01` は `013-00`、`000-03` は `001-00` になります）。`write: true` のときは、新しいファイル名（応答の `fileName`）で書きます。作業中の版のファイルは変えません。
+- `issueDate`（`YYYY-MM-DD`）は必須です。発行日の意味（CSDB に入れた日、納品の締め日など）はプロジェクトが決めるので、サーバーは実行した日で補いません。利用者に聞いてから渡してください。
+- `qualityAssurance` は必須です。検証したという事実は、サーバーが作りません。
+
+  | 渡す値 | 書かれる内容 |
+  | --- | --- |
+  | `"unverified"` | 検証していない（`unverified`） |
+  | `{ "first": "tabtop" }` | 1 回目の検証をした（`firstVerification`）。方法は `tabtop`（机上）・`onobject`（実物）・`ttandoo`（両方） |
+  | `{ "first": …, "second": … }` | 2 回目の検証もした（`secondVerification`） |
+  | `"keep"` | 書かれているままにします |
+
+- `issueType` は変えません。`issueType` が `new` のままの作業中の版を、発行番号 `002` 以降として発行するときだけ、`issueType`（`changed`・`revised`・`status`）を渡します。ほかのときに渡すと断ります。
+- 変更の印と更新の理由は残します。その版で何を変えたかの記録だからです。次に `start_revision` を呼んだときに消えます。
+- 発行すると既定 BREX の違反になる組は、何も変えずに断ります。条件は、データモジュールの S1000D の版（応答の `specIssue`）に合わせます。
+
+  | `refusals[].reason` | 条件 |
+  | --- | --- |
+  | `change-marks-need-issue-type` | 変更の印があり、`issueType` が、変更の印を持てる値でない。持てる値は、Issue 7 では `changed`・`status`・`rinstate-changed`・`rinstate-status`、Issue 4.0〜4.2 では `changed`・`rinstate-changed` |
+  | `reason-for-update-missing` | 発行番号が `002` 以降になり、`issueType` が `changed` 以外で、更新の理由が 1 つも無い（BREX-S1-00038）。`add_reason_for_update` で足してから、もう一度呼びます |
+  | `issue-number-overflow` | 次の発行番号を、その版の XSD に書けない（Issue 4.0〜4.2 は 3 桁まで） |
+
+- 発行済みの版（`not-in-work`）と、`issueType` が `deleted`・`rinstate-*` の版（`unsupported-issue-type`）は断ります。
+- データ管理リスト（DML）と、ほかのデータモジュール・パブリケーションモジュールが持つ参照は書き換えません。発行の後に、[`s1000d-verify-mcp`](/s1000d-stack/ja/mcp/verify-mcp/) の `check_references` と `reconcile_dml` で、古い版を指しているものを確かめてください。
+
 ### 行わないこと
 
-- 発行（`inWork` を `00` に戻し、発行番号を上げること）は行いません。発行日と品質保証の状態も変えません。
+- データモジュールの削除と復帰（`issueType` が `deleted`・`rinstate-*` の版を作ること）は行いません。
 - 文の一部への変更の印（`changeInline`）と、表・図への変更の印は付けません。
 
 ## 体験型マニュアルの変換
@@ -239,7 +272,7 @@ flowchart LR
 ## できないこと
 
 - **LLM が書いた XML は受け取りません。** 組み立てるのは下書きからだけです。`edit_data_module` で足す中身も、XML ではなく下書きの節点で渡します。
-- **発行はしません。** `start_revision` は作業中の版を始めるだけです。`inWork` を `00` に戻して発行番号を上げる操作はありません。発行日と品質保証の状態も変えません。
+- **発行日と品質保証の状態は、サーバーが決めません。** `release_issue` は、渡された値だけを書きます。発行した後の、データ管理リストとほかのデータモジュールからの参照の書き換えと、データモジュールの削除・復帰は、まだできません。
 - **表・図・前提条件の品目を足す・取り除く・移すこと、段落の文を書き換えることは、まだできません。** 文の一部への変更の印（`changeInline`）と、表・図への変更の印も付けられません。
 - **候補の外の値では直しません。**
 - **検証を省きません。** 組み立てた XML は必ず検証して返します。

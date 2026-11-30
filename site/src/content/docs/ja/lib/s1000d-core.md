@@ -111,7 +111,9 @@ XSD 検証の前に入力の形を検査し、誤りは `DraftInputError` で返
 - `startRevision(xml, options)` は、発行済みの版（`inWork` が `00`）の XML から、`inWork` が `01` の XML を作ります。`issueNumber` はそのままで、`issueType` は `options.issueType` の値（`changed`・`revised`・`status`。`001-00` から始めるときだけ `new` も）にします。値は補いません。前の版の変更の印（`changeType`・`changeMark`・`reasonForUpdateRefIds`、`changeInline` のタグ、`reasonForUpdate`）を消し、`changeType="delete"` の要素を取り除きます。データモジュールでは、作業中の版のファイル名（`fileName`）も返します。ファイルは書きません。
 - `editContent` の `options.marking` は、編集した場所に変更の印を付けます。`insert` は足した要素に `changeType="add"` を付け、`remove` は要素を取り除かずに `changeType="delete"` を付けて残し、同じ親の中の `move` は親に `changeType="modify"` を付けます。`marking.reason` は `dmStatus` に `reasonForUpdate` を 1 つ足し、付けた印がそれを指します。`marking.reasonRefId` は、既にある `reasonForUpdate` の `id` を指し、識別・状態部を変えません。`updateReasonType` と `changeMark` は必須です。
 - `addReasonForUpdate(xml, reason)` は、`dmStatus` に `reasonForUpdate` を 1 つ足します。本文には触らず、変更の印も付けません。編集上の変更（`urt01`）の理由と、`issueType` が `revised`・`status` の版の理由に使います。
-- 発行（`inWork` を `00` に戻し、`issueNumber` を上げること）、文の一部への変更の印（`changeInline` を付ける編集）、表・図への変更の印は扱いません。`issueDate` と `qualityAssurance` は変えません。
+- `releaseIssue(xml, options)` は、作業中の版の XML から、発行済みの版の XML を作ります（0.22.0 から）。`issueNumber` を 1 つ上げ、`inWork` を `00` にし、`issueDate` を `options.issueDate` にします。`options.issueDate` と `options.qualityAssurance`（`"unverified"`、`{ first, second? }`、`"keep"`）は必須で、値を補いません。変更の印と `issueType` の組、`reasonForUpdate` の有無、発行番号の桁は、文書の S1000D の版に合わせて確かめ、発行すると既定 BREX の違反になる組を断ります。
+- `startRevision` の `options.qualityAssurance` に `"unverified"` を渡すと、`qualityAssurance` を `unverified` に戻します（0.22.0 から）。省くと変えません。
+- 文の一部への変更の印（`changeInline` を付ける編集）、表・図への変更の印、削除と復帰の版は扱いません。発行しても、データ管理リストとほかの文書からの参照は書き換えません。
 
 ### 書き込める置き場所（`WritableCsdbSource`）
 

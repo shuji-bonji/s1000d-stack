@@ -3,7 +3,7 @@
 s1000d-core と s1000d-writer-mcp に、作業中の版（`inWork` が `00` でないデータモジュール・パブリケーションモジュール）を発行済みの版にする操作を足すための設計です。
 
 - 作成日: 2026-11-29（JST）
-- 状態: **実装済み、未公開**（2026-11-29）。core・writer-mcp・Skill `s1000d-publish` に実装し、テストを通しました。版は上げていません（公開は利用者）。結果は下の「実装の記録」にあります。RL-1〜RL-9 は、利用者が 2026-11-29 19:17 JST に提案どおりと決め、19:27 JST に RL-6 を「対象の Issue の既定 BREX に合わせて条件を変える」形に直すと決めました（DECISIONS の D-44）
+- 状態: **実装済み、公開済み**（2026-11-30）。s1000d-core 0.22.0、s1000d-writer-mcp 0.12.0、Skill `s1000d-publish` 0.5.0 として公開しました。結果は下の「実装の記録」にあります。RL-1〜RL-9 は、利用者が 2026-11-29 19:17 JST に提案どおりと決め、19:27 JST に RL-6 を「対象の Issue の既定 BREX に合わせて条件を変える」形に直すと決めました（DECISIONS の D-44）
 - 対応する Issue: [#15](https://github.com/shuji-bonji/s1000d-stack/issues/15) の一覧の 1 件目（発行の操作）。この 1 件だけを扱う Issue は [#29](https://github.com/shuji-bonji/s1000d-stack/issues/29) です
 - 前提の決定: D-19（決定論的に確かめられることは core が行う）、D-31（既にある DM は元の XML を保ったまま直す。値を補わない）、D-33（改版。発行の操作は R-6 で最初の版から外した）、D-35（更新の理由を足す入口）
 - 前提の設計: [core-revision.md](./core-revision.md)（作業中の版を始める操作 `startRevision` と、変更の印を付ける指定）。版と `issueType` の決まり、変更の印の決まりは、その文書の「仕様書と既定 BREX で確かめたこと」にあります。この文書には、発行に関わる分だけを書きます
@@ -311,10 +311,10 @@ RL-1〜RL-9 のすべてを、「決定」の列のとおりに決めました�
 
 | 項目 | 内容 |
 |---|---|
-| Desktop 経由 | `release_issue` を Claude Desktop から呼んでいない。`qualityAssurance` の `anyOf`（文字列かオブジェクト）を、ホストがどう渡すかを確かめていない。writer-mcp 0.1.1 のときに、ホストがオブジェクトを文字列で渡した例がある |
+| Desktop 経由 | **確かめた（2026-11-29〜30）。** 評価フォルダーの `work/RELEASE-1/csdb` で、`s1000d-writer-dev` と plugin 版（0.12.0）の `release_issue` を、チャットから Desktop のサーバー経由で呼んだ。`qualityAssurance` のオブジェクト（`{ first }`、`{ first, second }`）は、そのまま届いた。`001-00`・`001-01`・`002-00` が並んだ CSDB で、reader と `check_references` は `002-00` を選んだ。Desktop のチャット画面からの呼び出しは、試していない |
 | Skill の手順 | E8 の手順どおりに LLM が動くかは、試していない |
-| Mac でのテスト | `S1000D_SPEC_TESTS=1 npm test` を、Mac では実行していない |
-| サイトと README | サイトの Stack リファレンス（`tools/list` の写しの取り直し）、hub の README・ROADMAP、core-revision.md の記述は、直していない（「作業の順」の 8） |
+| Mac でのテスト | 配布物なしの `npm test` は、利用者が Mac で実行した（core 411 件、writer-mcp 81 件）。`S1000D_SPEC_TESTS=1` のテストは、Mac では実行していない |
+| サイトと README | **直した（2026-11-30）。** サイトの `mcp/writer-mcp`・`skill/s1000d-publish`・`lib/s1000d-core`（日英）、Stack リファレンス（ツールは 28 個）、ROADMAP、core-revision.md。英語の訳は採点していない |
 
 ## 作業の順（案）
 

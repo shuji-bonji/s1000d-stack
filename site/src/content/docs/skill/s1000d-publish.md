@@ -70,14 +70,15 @@ flowchart LR
 5. It composes the edits (`insert`, `remove`, `move`). A node to insert is a draft node; the Skill writes no XML. It does not add an `id` that you did not give. To add change markup, it adds `marking`. The first edit for a reason uses `marking.reason`, and an edit from the second one for the same reason uses `marking.reasonRefId`.
 6. It calls the tool without writing. For a refused edit (`refusals[]`), it acts according to the reason. When the edits introduce XSD errors (`newSchemaErrors[]`), it changes the position or the edit and calls again. When another data module refers to an `id` that was removed (`referencedFromOtherObjects[]`), it asks you.
 7. It shows you the places that change and the verification status, and waits for your confirmation. With change markup, it also shows which markup each element gets and the reason for update that is added. Without it, it shows that the issue and change markup are not changed.
-8. It writes the data module, verifies it with the verify server and reports. The report says that the issue has not been released.
+8. It writes the data module, verifies it with the verify server and reports. The report says whether the issue was released.
+9. Only when you say to release the issue, it releases the in-work issue with `release_issue` of the writer server (from 0.5.0; writer server 0.12.0 or later). It asks you for the issue date and the quality assurance status and does not decide them. After the release, it uses `check_references` and `reconcile_dml` of the verify server to tell you which references still point to the older issue and where the data management lists differ.
 9. It adds the reason of a change that has no change markup (the reason of an editorial change, or the reason of an issue whose `issueType` is `revised` or `status`) with `add_reason_for_update` of the writer server.
 
 The Skill cannot handle the following requests yet, and says so.
 
 - Inserting, removing or moving tables, illustrations or the items of the preliminary requirements
 - Rewriting the text of a paragraph
-- Releasing an issue (setting `inWork` back to `00` and raising the issue number), and updating the issue date or the quality assurance status
+- Deleting or reinstating a data module, and rewriting data management lists and the references from other data modules after a release
 - Adding change markup to a part of a sentence (`changeInline`), or to tables and illustrations
 
 A request to replace a node with other content can be handled only with change markup. The Skill passes, in the same call, an edit that removes the original node and an edit that inserts the new node beside it. The original node is kept with `delete` markup.
@@ -92,7 +93,7 @@ A request to replace a node with other content can be handled only with change m
 - It does not write `schema-not-found` or `not-run` as a pass. It does not judge conformance to S1000D.
 - It does not rewrite a released issue unless you say so explicitly (it does not pass `allowReleasedIssue: true` on its own judgment).
 - It does not start an in-work issue without asking you. It does not decide the `issueType`, the text of the reason for update, `updateReasonType` or `changeMark` either.
-- It does not report that the issue was released or raised. It only starts an in-work issue, and the issue number does not go up. It does not report that change markup was added when it did not pass `marking`.
+- It does not report that the issue was released or raised unless it wrote the result of `release_issue`. Starting an in-work issue does not raise the issue number. It does not decide the issue date or the quality assurance status without asking you. It does not report that change markup was added when it did not pass `marking`.
 
 ## Installing
 

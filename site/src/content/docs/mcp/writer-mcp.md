@@ -21,7 +21,8 @@ description: Configuration and tools of the MCP server that lets an LLM create d
 | [`convert_manual`](/s1000d-stack/reference/stack/writer/convert-manual/) | Converts an experiential manual ([`@shuji-bonji/experiential-manual-model`](https://www.npmjs.com/package/@shuji-bonji/experiential-manual-model)) into one data module per Topic and one publication module. Each data module is built and verified in the same flow as `build_data_module`. References between data modules, publication modules and ICNs are resolved against the CSDB with the data modules built in this call laid over it. What the conversion cannot express is returned as counts in `notRepresented` |
 | [`apply_fixes`](/s1000d-stack/reference/stack/writer/apply-fixes/) | Applies to an existing data module the fixes selected from the candidates returned in `fixes[]`. A selection must be a copy of a candidate; a value outside the candidates, or a value that does not fit a range, is put into `rejected[]` with a reason. The result is verified again |
 | [`edit_data_module`](/s1000d-stack/reference/stack/writer/edit-data-module/) | Changes the structure of an existing procedural or descriptive data module: inserts, removes or moves a node. Places are `location.path` values, and a node to insert is a draft node (`step`, `para`, `admonition`, `listItem`). Only the edited ranges of the original text are rewritten; every other character stays as it was. Without `marking`, it changes neither the issue information nor change markup (`changeType` and so on). With `marking`, it adds change markup to an in-work issue. A result with XSD errors that the edits introduced is not written |
-| [`start_revision`](/s1000d-stack/reference/stack/writer/start-revision/) | Starts an in-work issue of a released data module. `inWork` becomes `01`, `issueNumber` stays, and `issueType` is the value you give (`changed`, `revised` or `status`; the server does not choose it). The change markup and the reasons for update of the previous issue are removed, and elements marked `changeType="delete"` are taken out. The released issue is not changed: the in-work issue is written as a new file. If you pass `reason`, one reason for update is added in the same call |
+| [`start_revision`](/s1000d-stack/reference/stack/writer/start-revision/) | Starts an in-work issue of a released data module. `inWork` becomes `01`, `issueNumber` stays, and `issueType` is the value you give (`changed`, `revised` or `status`; the server does not choose it). The change markup and the reasons for update of the previous issue are removed, and elements marked `changeType="delete"` are taken out. The released issue is not changed: the in-work issue is written as a new file. If you pass `reason`, one reason for update is added in the same call. If you pass `qualityAssurance: "unverified"`, the quality assurance status goes back to unverified |
+| [`release_issue`](/s1000d-stack/reference/stack/writer/release-issue/) | Releases an in-work issue. `issueNumber` goes up by one, `inWork` becomes `00`, and `issueDate` becomes the date you give. `issueDate` and `qualityAssurance` are required, and the server does not fill them in. The in-work issue is not changed: the released issue is written as a new file. A combination that would violate the default BREX once released is refused, and nothing is changed |
 | [`add_reason_for_update`](/s1000d-stack/reference/stack/writer/add-reason-for-update/) | Adds one reason for update (`reasonForUpdate`) to the identification and status section of an in-work issue. It does not touch the content and adds no change markup. Use it to write the reason of a change that has no change markup (an editorial change `urt01`, or an issue whose `issueType` is `revised` or `status`) |
 | [`create_comment`](/s1000d-stack/reference/stack/writer/create-comment/) | Builds and verifies a comment data module (`comment`). If the sequence number is omitted, it is the next number in the CSDB |
 | [`extract_segments`](/s1000d-stack/reference/stack/writer/extract-segments/) | Takes out of a data module the sentences that a person reads (titles, paragraphs, steps, warnings, table cells, figure titles) for translation. Inline elements are replaced by the placeholders `{1}` `{2}`, and `skeletonHash`, used to check the skeleton, is returned |
@@ -98,6 +99,7 @@ A mistake in the draft or in the numbering rules is returned not as a tool failu
 - `edit_data_module` also rewrites the file in place when you pass `path` with `write: true` (the issue does not change, so the file name does not change). A result with XSD errors that the edits introduced, and a result that removes an `id` to which another data module refers, are not written even with `allowInvalid: true`.
 - With `write: true`, `start_revision` writes the in-work issue under a new file name. If you pass `path`, it is written to the same folder; if you pass `xml`, to the first folder. The file of the released issue is not changed. A file of the same name gives `write-conflict`.
 - If you pass `path` to `add_reason_for_update` with `write: true`, that file is rewritten in place.
+- With `write: true`, `release_issue` writes the released issue under a new file name, in the same place as `start_revision` does. The file of the in-work issue is not changed and not removed. A result with any XSD error is not written (`allowInvalid` is not accepted).
 - The paths that were written are listed in `written[]` of the response.
 
 ## Editing the structure of an existing data module
@@ -150,7 +152,7 @@ Without `marking`, `edit_data_module` changes neither the issue information (`is
 
 ## Changing a released data module
 
-In S1000D, when you change a released data module (`inWork` of `issueInfo` is `00`), you move it to an in-work issue, add change markup to the places that changed, and write a reason for update (`reasonForUpdate`) in the identification and status section. From 0.6.0, the server has three entry points for this.
+In S1000D, when you change a released data module (`inWork` of `issueInfo` is `00`), you move it to an in-work issue, add change markup to the places that changed, and write a reason for update (`reasonForUpdate`) in the identification and status section. From 0.6.0, the server has three entry points for this. From 0.12.0, it also has an entry point that releases the in-work issue you changed (`release_issue`).
 
 ```mermaid
 flowchart LR
@@ -158,6 +160,8 @@ flowchart LR
   B -->|"edit_data_module<br/>marking.reason"| C["Change markup and<br/>a reason for update are added"]
   C -->|"edit_data_module<br/>marking.reasonRefId"| C
   B -->|"add_reason_for_update"| D["Only a reason for update<br/>is added"]
+  C -->|"release_issue"| E["Released issue<br/>013-00 (a new file)"]
+  D -->|"release_issue"| E
 ```
 
 ### Starting an in-work issue (`start_revision`)
@@ -167,6 +171,7 @@ flowchart LR
 - The change markup of the previous issue (`changeType`, `changeMark`, `reasonForUpdateRefIds`) and its reasons for update are removed, and elements marked `changeType="delete"` are taken out. The counts and the places of the elements taken out are returned in `removed` of the response.
 - An issue whose `issueType` is `revised` or `status` starts with no reason for update. When the issue number is `002` or later, this violates BREX-S1-00038 of the default BREX, so pass `reason` to add one reason in the same call. If the reason cannot be added, the in-work issue is not started either.
 - An issue that is already in work (`already-in-work`) and an issue whose `issueType` is `deleted` (`deleted-issue`) are refused.
+- If you pass `qualityAssurance: "unverified"`, the quality assurance status goes back to unverified (`unverified`) (from 0.12.0). S1000D has a rule that a data module that was changed and needs re-verification goes back to unverified. Whether it needs re-verification is the author's decision, so when you omit the argument, the quality assurance status is not changed.
 
 ### Adding change markup (`marking` of `edit_data_module`)
 
@@ -194,9 +199,37 @@ With `marking`, the server adds change markup to the edited places. Change marku
 
 It adds one reason for update to the identification and status section of an in-work issue. It does not touch the content and adds no change markup. Use it for the reason of an editorial change (`urt01`) and for the reason of an issue whose `issueType` is `revised` or `status`. A released issue is refused with `released-issue`. If you pass `path` with `write: true`, that file is rewritten in place.
 
+### Releasing an in-work issue (`release_issue`)
+
+Available from 0.12.0. It makes a released issue from an in-work issue (a data module or a publication module whose `inWork` is not `00`).
+
+- The result is a new document whose `issueNumber` is one higher and whose `inWork` is `00` (`012-01` becomes `013-00`, and `000-03` becomes `001-00`). With `write: true`, it is written under a new file name (`fileName` in the response). The file of the in-work issue is not changed.
+- `issueDate` (`YYYY-MM-DD`) is required. What the issue date means (the date of release to the CSDB, a delivery cut-off date and so on) is a project decision, so the server does not fill it in with the date of the call. Ask the user, then pass it.
+- `qualityAssurance` is required. The server never states a verification on its own.
+
+  | Value you pass | What is written |
+  | --- | --- |
+  | `"unverified"` | Not verified (`unverified`) |
+  | `{ "first": "tabtop" }` | First verified (`firstVerification`). The method is `tabtop` (table top), `onobject` (on the Product) or `ttandoo` (both) |
+  | `{ "first": …, "second": … }` | Second verified as well (`secondVerification`) |
+  | `"keep"` | What is written is left as it is |
+
+- `issueType` is not changed. Pass `issueType` (`changed`, `revised` or `status`) only when an in-work issue whose `issueType` is still `new` is released as issue `002` or later. In every other case, passing it is refused.
+- Change markup and reasons for update are kept, because they record what was changed in that issue. They are removed the next time you call `start_revision`.
+- A combination that would violate the default BREX once released is refused, and nothing is changed. The conditions follow the S1000D issue of the data module (`specIssue` in the response).
+
+  | `refusals[].reason` | Condition |
+  | --- | --- |
+  | `change-marks-need-issue-type` | The document has change markup, and its `issueType` is not a value that may carry change markup. Those values are `changed`, `status`, `rinstate-changed` and `rinstate-status` in Issue 7, and `changed` and `rinstate-changed` in Issue 4.0 to 4.2 |
+  | `reason-for-update-missing` | The issue number becomes `002` or later, `issueType` is not `changed`, and there is no reason for update (BREX-S1-00038). Add one with `add_reason_for_update`, then call the tool again |
+  | `issue-number-overflow` | The next issue number cannot be written in the XSD of that issue (at most 3 digits in Issue 4.0 to 4.2) |
+
+- A released issue (`not-in-work`) and an issue whose `issueType` is `deleted` or `rinstate-*` (`unsupported-issue-type`) are refused.
+- Data management lists (DML) and the references that other data modules and publication modules hold are not rewritten. After releasing, check what still points to the older issue with `check_references` and `reconcile_dml` of [`s1000d-verify-mcp`](/s1000d-stack/mcp/verify-mcp/).
+
 ### What these tools do not do
 
-- They do not release the issue (set `inWork` back to `00` and raise the issue number). The issue date and the quality assurance status are not changed either.
+- They do not delete or reinstate a data module (make an issue whose `issueType` is `deleted` or `rinstate-*`).
 - They do not add change markup to a part of a sentence (`changeInline`), or to tables and illustrations.
 
 ## Converting an experiential manual
@@ -239,7 +272,7 @@ These versions belong to the process that is answering now, not to the package i
 ## What it does not do
 
 - **It does not accept XML written by an LLM.** It builds only from a draft. The content that `edit_data_module` adds is also given as draft nodes, not as XML.
-- **It does not release an issue.** `start_revision` only starts an in-work issue. There is no operation that sets `inWork` back to `00` and raises the issue number. The issue date and the quality assurance status are not changed either.
+- **The server does not decide the issue date or the quality assurance status.** `release_issue` writes only the values you pass. Rewriting data management lists and the references from other data modules after a release, and deleting or reinstating a data module, are not possible yet.
 - **It cannot yet insert, remove or move tables, illustrations or the items of the preliminary requirements, or rewrite the text of a paragraph.** It also cannot add change markup to a part of a sentence (`changeInline`), or to tables and illustrations.
 - **It does not fix with values outside the candidates.**
 - **It does not skip verification.** The XML it builds is always verified before being returned.

@@ -23,7 +23,7 @@ s1000d-core と s1000d-writer-mcp に、発行済みのデータモジュール�
 | 区分 | 内容 |
 |---|---|
 | 扱う | 作業中の版を始める操作。層 1 と同じ対象（手順、段落、警告・注意・注記、リストの項目）の insert・remove・move に変更の印を付ける指定 |
-| 扱わない | 発行（`inWork` を `00` に戻し、`issueNumber` を上げる）。「決めたこと」の R-6 |
+| 扱わない | 発行（`inWork` を `00` に戻し、`issueNumber` を上げる）。「決めたこと」の R-6。発行は、後から [core-release-issue.md](./core-release-issue.md) で設計し、core 0.22.0・writer-mcp 0.12.0 で公開した（D-44） |
 | 扱わない | 文の一部の変更（`changeInline`）。文だけを直す経路を決めるときに扱う |
 | 扱わない | 表・図への変更の印（Para 2.5・2.6）。対象の節点を表の行・図に広げるときに扱う。決まりは下に書いておく |
 | 扱わない | DM の削除と復帰（`issueType` の `deleted`・`rinstate-*`） |
@@ -304,7 +304,7 @@ R-1〜R-8 のすべてを、「決定」の列のとおりに決めました（�
 
 | 項目 | 結果 |
 |---|---|
-| Chap 3.5（データモジュールの更新） | 全体（Para 1〜2.3.3.5、3 ページ）を読んだ。作業中の版を始めるときの `issueDate`・`qualityAssurance` の扱いも、`delete` の印の要素を次の版でどうするかも、書かれていない。書かれているのは、発行のたびに `issueNumber` を 1 つ上げること（Para 2.3.1）と、作業の途中を `inWork` を上げて示すこと（Para 2.3.2）だけである。**R-2 の「`delete` の要素を取り除く」は、解釈のまま**である |
+| Chap 3.5（データモジュールの更新） | 全体（Para 1〜2.3.3.5、3 ページ）を読んだ。作業中の版を始めるときの `issueDate`・`qualityAssurance` の扱いも、`delete` の印の要素を次の版でどうするかも、書かれていない（**追記、2026-11-29**: `qualityAssurance` は、Chap 3.7 Para 2.3 に「変更して検証のやり直しが要るときは `unverified` に戻す」という決まりがあった。`startRevision` の `qualityAssurance` の入力として、core 0.22.0 に入れた。[core-release-issue.md](./core-release-issue.md) と DECISIONS の D-44）。書かれているのは、発行のたびに `issueNumber` を 1 つ上げること（Para 2.3.1）と、作業の途中を `inWork` を上げて示すこと（Para 2.3.2）だけである。**R-2 の「`delete` の要素を取り除く」は、解釈のまま**である |
 | 手順の並べ替えの記述 | 仕様書の全文から、並べ替え・移動を表す語（reorder・rearrange など 6 つ）を探した。変更の印に関わる記述は無かった（当たった 3 か所は、SCORM の設問の並べ替え、点検の割り当て、リンクの行き先の話） |
 | `descript.xsd` | `levelledPara`・`para`・`note`・`warning`・`caution`・`sequentialList`・`randomList`・`listItem` は、変更の印の属性を持てる。`description` と `content` は持てない。`proced.xsd` でも、`mainProcedure`・`proceduralStep` は持て、`procedure` は持てない |
 
