@@ -94,6 +94,7 @@ XSD・BREX・参照の各工程の状態です。形と意味は [s1000d-verify-
 - `write: true` を渡したときだけ、`csdbDirs` の最初のフォルダー（無ければ `S1000D_CSDB_DIR` の最初）に `DMC-….XML` を書きます。書き先が無ければ書かず、理由（`no-csdb-dir`）を `writeSkipped` に返します。
 - 同じ名前のファイルがあるときは上書きしません（`write-conflict`）。`overwrite: true` を渡すと上書きします。
 - XSD に違反する XML は書きません（`schema-invalid`）。`allowInvalid: true` を渡すと書きます。XSD が見つからない `schema-not-found` は違反ではなく、未検証として書きます。
+- ただし、文書の版と違う版の XSD しか無いときは書きません（`schema-issue-mismatch`）。たとえば、Issue 7 の配布物だけを置いて、Issue 4.2 の文書を組み立てたり編集したりしたときです。`verification.schema.missingIssue` が足りない版を返し、`_notes` に、配布物を入手して `S1000D_SPEC_DIR` の下に置くまでの操作を書きます（[s1000d-verify-mcp の説明](/s1000d-stack/ja/mcp/verify-mcp/)）。`allowInvalid: true` でも書きません。XML は応答に返ります。
 - `convert_manual` は、`write: true` のとき、図などの原本を ICN のファイル名でコピーします。
 - `apply_fixes` に `path` を渡して `write: true` にすると、そのファイルを直接書き換えます。`xml` を渡したときは、データモジュール自身の名前で最初のフォルダーに書きます。
 - `edit_data_module` も、`path` を渡して `write: true` にすると、そのファイルを直接書き換えます（版を変えないので、ファイル名は変わりません）。編集で XSD のエラーが増えた結果と、取り除いた `id` をほかのデータモジュールが指している結果は、`allowInvalid: true` を渡しても書きません。

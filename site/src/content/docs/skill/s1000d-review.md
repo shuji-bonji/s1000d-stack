@@ -64,6 +64,7 @@ flowchart LR
 - It does not quote the text before it has asked you about the security classification.
 - It does not read the contents of illustrations. For an illustration, it reads only the ICN reference and the title.
 - It does not write `schema-not-found` or `not-run` as a pass. It does not judge conformance to S1000D.
+- When only the XSD of another issue is present (`verification.schema.missingIssue`), it does not treat the document as checked against that XSD. It stops, and tells you which issue is missing and how to add its distribution.
 
 ## Installing
 

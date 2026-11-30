@@ -33,7 +33,7 @@ flowchart LR
 | --- | --- | --- |
 | `schema.state` | `valid` | The XSD was found, validation ran, and there are 0 violations |
 | | `invalid` | There are violations. `errorCount` and the libxml2 messages with line numbers |
-| | `schema-not-found` | The XSD was not found. `reason` says why (`S1000D_SPEC_DIR` not set, no `xml_schema_flat/`, issue does not match, and so on) |
+| | `schema-not-found` | The XSD of the document's issue was not found, and validation did not run. `reason` says why (`S1000D_SPEC_DIR` not set, no `xml_schema_flat/`, only the XSD of another issue is present, and so on). When the issue differs, `missingIssue` names the missing issue |
 | | `not-run` | Skipped with `skip`, or the document is not well-formed |
 | `brex.state` | `passed` | 0 violations in every layer, 0 rules that could not be evaluated, 0 unresolved BREX |
 | | `violations` | There are violations |
@@ -42,6 +42,36 @@ flowchart LR
 
 :::caution[`schema-not-found` is not `valid`]
 When the XSD is not found, validation simply did not run; it does not mean the document is correct. Use `list_schemas` to confirm how the distribution is laid out. In a document that violates the XSD, elements may not be where the specification puts them, so BREX violations can be reported wrongly or hidden. When `schema.state` is `invalid`, treat the BREX results as indicative only (the response says so in `_notes` as well).
+:::
+
+### A document is not validated against the XSD of another issue
+
+Only the XSD of the same issue as the document (`S1000D_<issue>` in `xsi:noNamespaceSchemaLocation`) is used. When the document follows Issue 4.0 and only the Issue 7 distribution is present, validation is not run: the result is `schema-not-found`, and `schema.missingIssue` names the missing issue. Passing the Issue 7 XSD does not show that an Issue 4.0 document follows Issue 4.0.
+
+```json
+{
+  "verification": {
+    "target": { "issue": "4.0" },
+    "schema": {
+      "state": "schema-not-found",
+      "reason": "issue-mismatch: The document follows S1000D Issue 4.0, but only XSD for Issue 7 was found. …",
+      "missingIssue": { "needed": "4.0", "found": ["7"] }
+    }
+  }
+}
+```
+
+Add the distribution of the issue in `missingIssue.needed` to validate the document. The same steps are written in `_notes` of the response.
+
+1. Get the distribution of that issue from [S1000D Downloads](https://users.s1000d.org/) (linked from [s1000d.org](https://s1000d.org/)).
+2. Extract its "XML Schema Package" zip into a folder under `S1000D_SPEC_DIR`. Several issues can sit side by side. The issue is read from `brex.xsd`, not from folder names.
+3. Call `list_schemas` and check that the issue is listed.
+4. Verify again.
+
+`verify_csdb` returns the number of documents per missing issue in `missingSchemaIssues` (for example `[{ "needed": "4.0", "objects": 12 }]`) and in `totals.schemaIssueMismatch`.
+
+:::note[When the issues cannot be compared]
+When the issue of the document or of the XSD cannot be read, the two cannot be compared. The only XSD present is then used, and `schema.issueNotCompared` (`document` / `schema` / `both`) is set. Whether that XSD is the one for the document's issue has not been checked.
 :::
 
 ## Reading the fix suggestions

@@ -84,7 +84,7 @@ PCT に登録された製品をそのまま渡すこともできますが、PCT 
 
 ### 検証状態
 
-検証は既定で XSD だけを行います（`verify: "schema"`）。`verify: "full"` で BREX の連鎖への照合と参照の解決も行い、`verify: "none"` で省きます。省いた工程は `not-run`、XSD が見つからなければ `schema-not-found` と明記され、どちらも `valid` ではありません。XSD に違反した文書は要素の位置が仕様と違う可能性があるため、本文の読み取りも疑ってください。
+検証は既定で XSD だけを行います（`verify: "schema"`）。`verify: "full"` で BREX の連鎖への照合と参照の解決も行い、`verify: "none"` で省きます。省いた工程は `not-run`、XSD が見つからなければ `schema-not-found` と明記され、どちらも `valid` ではありません。XSD に違反した文書は要素の位置が仕様と違う可能性があるため、本文の読み取りも疑ってください。検証に使う XSD は、文書の版と同じ版のものだけです。別の版の XSD しか無いときは、文書を読んだうえで `schema-not-found` を返し、`verification.schema.missingIssue` で足りない版を伝えます（[s1000d-verify-mcp の説明](/s1000d-stack/ja/mcp/verify-mcp/)）。
 
 ```mermaid
 flowchart LR

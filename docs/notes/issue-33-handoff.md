@@ -2,9 +2,10 @@
 
 - 書いた日: 2026-11-30（JST）
 - 対象の Issue: [shuji-bonji/s1000d-stack#33](https://github.com/shuji-bonji/s1000d-stack/issues/33)
-- 状態: 方針を決めました。実装は始めていません。
+- 状態: 実装しました（2026-11-30 17:40 JST）。ローカルにコミット済みで、push と npm の公開はまだです。実装の内容と残りは「9. 実装の記録」にあります。
 
-次のチャットは、この文書と #33 を読めば作業を始められます。
+> [!NOTE]
+> 1〜8 は、実装の前（2026-11-30 17:10 JST）に書いた内容のままです。「未決定」と書いた項目は、9 で決まっています。
 
 ## 1. 決まったこと
 
@@ -116,3 +117,43 @@ Issue の状態: #29・#30・#31・#32 は閉じました。#15 は一覧とし�
 - `docs/design/core-release-issue.md` — 発行の操作の設計（RL-7）
 - `docs/notes/issue-4.0-4.1-survey.md`・`docs/notes/issue-4.2-survey.md` — 版ごとの違いの調査
 - `docs/notes/u08-xsd-validation.md` — XSD の検証の調査
+
+## 9. 実装の記録（2026-11-30 17:40 JST）
+
+### 決まったこと
+
+実装の前に、利用者が次の 3 つを決めました。決定は `docs/DECISIONS.md` の D-45 にあります。
+
+| 未決定だった項目 | 決定 |
+|---|---|
+| 候補が 1 個で、文書の版か XSD の版が読めないとき（3.1） | その XSD で検証し、`schema.issueNotCompared`（`document` / `schema` / `both`）と注記を返します。断りません |
+| 版の食い違いによる `schema-not-found` のときの書き込み（3.3） | writer-mcp のすべてのツールが書きません。`writeSkipped.reason` は `schema-issue-mismatch` で、`allowInvalid` でも書きません。XSD が 1 つも無い環境（`no-schema-dir`）は、これまでどおり書きます |
+| BREX の同じ形の食い違い（4） | [#34](https://github.com/shuji-bonji/s1000d-stack/issues/34) に起票しました。実装はしていません |
+
+### 変えたもの
+
+| リポジトリ | 版 | 変えたこと |
+|---|---|---|
+| `lib/s1000d-core` | 0.23.0 → 0.24.0 | `locateXsd` は、候補が 1 個でも版が違えば `issue-mismatch` で断り、`missingIssue`（`{ needed, found }`）を返します。`VerificationStatus.schema` に `missingIssue` と `issueNotCompared` を足しました。注記の文を作る `schemaIssueNotes`・`missingIssueHowTo` と、入手先の `S1000D_DOWNLOADS_URL` を足しました |
+| `mcp/s1000d-verify-mcp` | 0.12.0 → 0.13.0（CHANGELOG のみ。`npm version` はまだ） | `_notes` に、足りない版と配布物を置くまでの操作を書きます。`verify_csdb` に `missingSchemaIssues` と `totals.schemaIssueMismatch` を足しました。`list_schemas` の `example` は、見つかった先頭の版を例にします |
+| `mcp/s1000d-writer-mcp` | 0.13.0 → 0.14.0（同上） | 版の食い違いのときは、どのツールも書きません。`convert_manual` は原本もコピーしません。注記は `src/server.ts` の `responseText` で足します。古い注記（`issueNotes`）は無くしました |
+| `mcp/s1000d-reader-mcp` | 0.18.0 → 0.19.0（同上） | reader も `verification` を返すので、依存を上げ、同じ注記を足しました |
+| Skill 4 つ | publish 0.7.0、experience-to-s1000d 0.1.6、review 0.1.3、translate 0.1.3 | `schema.missingIssue` があれば作業を止め、足りない版と操作を伝える手順を足しました。引き継ぎでは 3 つでしたが、`s1000d-translate` も `apply_segments` で書き込むので、同じ手順を足しました |
+| hub | — | D-45、`docs/design/{verify,writer,reader}-mcp.md`、サイトの MCP 3 ページと Skill 4 ページ（ja・en） |
+
+入手先は、`https://s1000d.org/` の「S1000D Downloads」のリンク先（`https://users.s1000d.org/`）を、2026-11-30 に確かめて書きました。
+
+### 確かめたこと
+
+- core: 配布物つき（`S1000D_SPEC_TESTS=1`、`S1000D_SPEC_ROOT`、`S1000D_SPEC_DIR=…/issue-7`）で 496 件が通りました（スキップなし。実装の前は 491 件）。
+- verify-mcp 52 件、writer-mcp 88 件、reader-mcp 45 件（どれも配布物つき、スキップなし）。型検査・eslint・prettier も通りました。
+- 評価フォルダーの `work/RELEASE-2/` の DM（Issue 4.0）は、Issue 7 の配布物だけを指すと `schema-not-found`（`missingIssue: { needed: "4.0", found: ["7"] }`）、`specs/s1000d` の全体を指すと Issue 4.0 の XSD で `valid` になりました。
+
+### 残っていること
+
+- **公開の順**: core 0.24.0 を公開 → verify・writer・reader で `npm install`（`package-lock.json` はまだ 0.24.0 を指していません。`package.json` の依存だけ `^0.24.0` にしてあります）→ `npm version minor` → 公開 → claude-plugins → Skill → hub の `generate-stack.mjs`・`generate-reference.mjs`（ツールの説明文が変わったので、Stack リファレンスの `.md` が変わります）。
+- **#33 を閉じる**: 公開の後に閉じます。実装の内容を #33 にコメントするかは、利用者が決めます。
+- **評価フォルダー**: `work/RELEASE-2/` を、Issue 4.0 の配布物を指定してやり直します。
+- **Project の文書**: この文書と `docs/design/verify-mcp.md` は Project に書きました。`docs/DECISIONS.md`（D-45）は大きさの上限で書けていません。`docs/design/writer-mcp.md`・`reader-mcp.md` は 1 文ずつの変更で、Project には書いていません。
+- **#34**（BREX）: 条件の確認から始めます。
+

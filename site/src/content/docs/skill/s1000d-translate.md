@@ -55,6 +55,7 @@ flowchart LR
 - It does not send the text to DeepL before you confirm.
 - It does not translate documents other than data modules, such as PDFs.
 - It does not write `schema-not-found` or `not-run` as a pass. It does not judge conformance to S1000D.
+- When only the XSD of another issue is present (`verification.schema.missingIssue`), it does not treat the document as checked against that XSD. It stops, and tells you which issue is missing and how to add its distribution.
 
 ## Installing
 

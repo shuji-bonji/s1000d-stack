@@ -258,7 +258,7 @@ export interface WritableCsdbSource extends CsdbSource {
 - `DirectoryCsdbSource` と `MemoryCsdbSource` に実装を足します。既存の `CsdbSource` は変えません（agent-platform.md「小。既存 API は変えない」と同じ扱い）。
 - 同期のままにします（`CsdbSource` を同期にした理由と同じ。非同期にしか書けない製品は、応答の `xml` を受け取って自分で書く）。`write: false` が既定なので、製品側は書き込みの実装を持たなくても writer を使えます。
 - 書き込む前に同じ `path` があれば、`overwrite: true` が無い限り `write-conflict` で止めます。
-- 書き込みは検証の後です。`verification.schema.state` が `invalid` のときも `allowInvalid: true` が無ければ書きません（`schema-not-found` は書きます。XSD が無い環境を止めないため。`_notes` に書く）。
+- 書き込みは検証の後です。`verification.schema.state` が `invalid` のときも `allowInvalid: true` が無ければ書きません（`schema-not-found` は書きます。XSD が無い環境を止めないため。ただし、理由が版の食い違いで `schema.missingIssue` があるときは、`allowInvalid` があっても書きません。`writeSkipped.reason` は `schema-issue-mismatch`。D-45。`_notes` に書く）。
 
 ## s1000d-core への追加（writer のために）
 

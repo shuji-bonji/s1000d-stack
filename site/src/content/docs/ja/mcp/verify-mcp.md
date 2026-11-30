@@ -33,7 +33,7 @@ flowchart LR
 | --- | --- | --- |
 | `schema.state` | `valid` | XSD を見つけて検証し、違反が 0 |
 | | `invalid` | 違反あり。`errorCount` と、行番号付きの libxml2 の文章 |
-| | `schema-not-found` | XSD が見つからない。`reason` に理由（`S1000D_SPEC_DIR` 未設定、`xml_schema_flat/` 無し、版が合わない、など） |
+| | `schema-not-found` | 文書の版の XSD が見つからず、検証していない。`reason` に理由（`S1000D_SPEC_DIR` 未設定、`xml_schema_flat/` 無し、文書の版と違う版の XSD しか無い、など）。版が違うときは `missingIssue` に足りない版 |
 | | `not-run` | `skip` で省いた、または整形式でない |
 | `brex.state` | `passed` | すべての層で違反 0、評価できなかったルール 0、未解決の BREX 0 |
 | | `violations` | 違反あり |
@@ -42,6 +42,36 @@ flowchart LR
 
 :::caution[`schema-not-found` は `valid` ではありません]
 XSD が見つからなかったときは検証が行われていないだけで、文書が正しいことを意味しません。`list_schemas` で配布物の置き方を確かめてください。XSD に違反した文書では要素の位置が仕様と違う可能性があるため、BREX の違反が誤って出たり隠れたりします。`schema.state` が `invalid` のときは BREX の結果を参考程度に読んでください（応答の `_notes` にも書きます）。
+:::
+
+### 文書の版と違う版の XSD では検証しません
+
+検証に使う XSD は、文書の版（`xsi:noNamespaceSchemaLocation` の `S1000D_<版>`）と同じ版のものだけです。Issue 4.0 の文書に対して Issue 7 の配布物しか置かれていないときは、検証せずに `schema-not-found` を返し、`schema.missingIssue` で足りない版を伝えます。Issue 4.0 の文書が Issue 7 の XSD に通っても、Issue 4.0 に沿っていることは分からないためです。
+
+```json
+{
+  "verification": {
+    "target": { "issue": "4.0" },
+    "schema": {
+      "state": "schema-not-found",
+      "reason": "issue-mismatch: The document follows S1000D Issue 4.0, but only XSD for Issue 7 was found. …",
+      "missingIssue": { "needed": "4.0", "found": ["7"] }
+    }
+  }
+}
+```
+
+`missingIssue.needed` の版の配布物を置くと、検証できます。同じ手順を、応答の `_notes` にも書きます。
+
+1. [S1000D Downloads](https://users.s1000d.org/)（[s1000d.org](https://s1000d.org/) からリンクされています）で、その版の配布物を入手します。
+2. 配布物の中の「XML Schema Package」の zip を、`S1000D_SPEC_DIR` の下のフォルダーに展開します。複数の版を並べて置けます。版はフォルダー名ではなく `brex.xsd` から読みます。
+3. `list_schemas` で、その版が一覧に出ることを確かめます。
+4. もう一度検証します。
+
+`verify_csdb` は、足りない版ごとの文書の数を `missingSchemaIssues`（例: `[{ "needed": "4.0", "objects": 12 }]`）と `totals.schemaIssueMismatch` で返します。
+
+:::note[版を比べられないとき]
+文書の版か XSD の版が読めず、比べられないときは、1 つだけある XSD で検証し、`schema.issueNotCompared`（`document` / `schema` / `both`）を付けます。使った XSD が文書の版のものかどうかは、確かめられていません。
 :::
 
 ## 修正提案の読み方

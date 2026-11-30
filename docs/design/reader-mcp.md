@@ -12,7 +12,7 @@ LLM が S1000D のデータモジュールの本文・参照・適用性を、�
 | しないこと | 理由 |
 |---|---|
 | 適用性の式（`assert` / `evaluate`）を LLM に渡して判定させない | 判定は reader が行う。LLM に渡すのは `applicable` / `notApplicable` / `undetermined` と、人が読む `displayText` だけ |
-| 検証状態を省かない | 応答の `verification` は必ず付ける。XSD が無ければ `schema-not-found`、省いたなら `not-run` と書く。「検証していない」ことを黙って通さない |
+| 検証状態を省かない | 応答の `verification` は必ず付ける。XSD が無ければ `schema-not-found`、省いたなら `not-run` と書く。文書の版と違う版の XSD しか無いときも `schema-not-found` で、`missingIssue` に足りない版を返す（D-45）。「検証していない」ことを黙って通さない |
 | 要約・翻訳をしない | 本文は構造を保って返す。要約は LLM の側で行う。要約させたいときの材料（見出しの階層、手順の番号、警告の種類）を落とさない |
 | 仕様書・XSD・公式サンプルを同梱しない | D-03 |
 | S1000D の版を 1 つに決め打ちしない | `issue` を `schemaLocation` から推定して応答に入れる。最初の対象は Issue 7 で、Issue 4.2 は U-07 |

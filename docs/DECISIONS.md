@@ -295,6 +295,21 @@ D-33 の R-6 で最初の版から外した「発行の操作」の決定。2026
 - **解釈のままのもの**: 削除と復帰でも作業中の版を経ること（どの Issue にも明記が無い）。発行済みの DM が検証済みでなければならないかも、明記が無い。
 - 設計、仕様書で確かめたこと、確かめていないことは [design/core-release-issue.md](./design/core-release-issue.md)。
 
+### D-45 文書の版と違う版の XSD では検証せず、足りない版を返す。そのとき writer-mcp は書き込まない（2026-11-30）
+
+[#33](https://github.com/shuji-bonji/s1000d-stack/issues/33) の決定。2026-11-30 に、利用者が案 B（検証せずに `schema-not-found` を返す）と、下の 3 点を決めた。実装済み（core 0.24.0、verify-mcp 0.13.0、writer-mcp 0.14.0、reader-mcp 0.19.0。公開は未）。
+
+- **決めたこと**: `locateXsd` は、文書の版（`options.issue`、無ければ `xsi:noNamespaceSchemaLocation` の `S1000D_<版>`）と、`brex.xsd` から読んだ XSD の版が同じ候補だけを使う。`xml_schema_flat/` の候補が 1 つだけでも、版が違えば `issue-mismatch` で断る。`verifyDataModule` の `schema.state` は `schema-not-found` になる。
+- **理由**: Issue 4.0 の文書が従うのは Issue 4.0 の XSD で、Issue 7 の XSD に通っても Issue 4.0 に沿っていることは分からない。これまでは、候補が 1 つなら版を比べずに使い、`status: "valid"` を返していた。`target.issue` と `schema.issue` を見比べない限り、別の版で検証したことに気付けなかった。Issue 7 の配布物だけを置いて Issue 4.x の文書を扱うのは、参照するべき基準を使っていない状態なので、ツールは「検証できていない」と返して必要な版を伝える。
+- **採らなかった案**: 案 A（選び方は変えず、注記を足す）。`status` が `valid` のまま残り、`status` だけを見る利用者や Skill が「検証済み」と受け取る。
+- **足りない版の伝え方**: 応答の `verification.schema.missingIssue` に `{ needed: "4.0", found: ["7"] }` を入れる。`_notes` に、配布物を入手して置くまでの操作を文で書く（入手先は s1000d.org の「S1000D Downloads」= `https://users.s1000d.org/`、置く場所は `S1000D_SPEC_DIR` の下、確かめ方は verify-mcp の `list_schemas`）。文は core の `schemaIssueNotes` が作り、verify・writer・reader の 3 つのサーバーが同じ文を返す。`verify_csdb` は、足りない版ごとの文書の数を `missingSchemaIssues` で返す。
+- **版を比べられないとき**（利用者の決定）: 候補が 1 つで、文書の版か XSD の版が読めないときは、これまでどおりその XSD で検証し、`schema.issueNotCompared`（`document` / `schema` / `both`）と注記を返す。断らない。`schemaLocation` がファイル名だけの文書や、版の書かれていない自作の XSD を検証できなくしないため。
+- **writer-mcp の書き込み**（利用者の決定）: 理由が版の食い違いの `schema-not-found`（`missingIssue` がある）のときは、どのツールも `write: true` で書かない。`writeSkipped.reason` は `schema-issue-mismatch`。`allowInvalid` でも書かない。`convert_manual` は原本（ICN）もコピーしない。XSD が 1 つも無い環境（`no-schema-dir`）は、これまでどおり未検証として書く（writer-mcp の設計「XSD が無い環境を止めない」は変えない）。
+- **Skill**: `s1000d-publish`・`experience-to-s1000d`・`s1000d-review`・`s1000d-translate` は、`missingIssue` があれば作業を止め、足りない版と操作を利用者に伝える。`allowInvalid` や `validate_schema` の `issue` で、通ったことにしない。
+- **`validate_schema` の `issue`**: 残す。利用者が意図して別の版の XSD で確かめるための引数として扱い、文書に書かれた版と違う版で検証したときは `_notes` に書く。
+- **別の Issue にしたもの**: BREX の同じ形の食い違い（Issue 4.0 の文書を、`brexDmRef` をたどった先の Issue 7 の既定 BREX で照合して `passed` と返す）。BREX は文書の `brexDmRef` で決まるので、XSD とは仕組みが違う。[#34](https://github.com/shuji-bonji/s1000d-stack/issues/34) に起票した。
+- **既存の結果への影響**: 配布物を 1 つの版しか置いていない環境で、別の版の文書を検証・作成していた場合に、結果が `valid` / `invalid` から `schema-not-found` に変わり、writer-mcp は書かなくなる。評価フォルダー（`s1000d-stack-eval/work/RELEASE-2/`）は、Issue 4.0 の配布物を指定してやり直す。
+
 ## 未決事項
 
 | ID | 内容 | 判断の材料 |

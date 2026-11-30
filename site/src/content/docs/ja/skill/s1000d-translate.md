@@ -55,6 +55,7 @@ flowchart LR
 - 利用者が確認する前に、本文を DeepL に送りません。
 - データモジュール以外の文書（PDF など）を訳しません。
 - `schema-not-found` と `not-run` を合格とは書きません。S1000D への準拠は判定しません。
+- 文書の版と違う版の XSD しか無いとき（`verification.schema.missingIssue`）は、別の版の XSD で確かめたことにせず、作業を止めて、足りない版と配布物を置くまでの操作を伝えます。
 
 ## 入れ方
 

@@ -91,6 +91,7 @@ A request to replace a node with other content can be handled only with change m
 - It does not explain the rules of a BREX with content that is not in the response of the server.
 - It does not create or update a DML. The writer server does not have that function yet, so when the data module is not listed, you add it with your own tool.
 - It does not write `schema-not-found` or `not-run` as a pass. It does not judge conformance to S1000D.
+- When only the XSD of another issue is present (`verification.schema.missingIssue`), it does not treat the document as checked against that XSD. It stops, and tells you which issue is missing and how to add its distribution.
 - It does not rewrite a released issue unless you say so explicitly (it does not pass `allowReleasedIssue: true` on its own judgment).
 - It does not start an in-work issue without asking you. It does not decide the `issueType`, the text of the reason for update, `updateReasonType` or `changeMark` either.
 - It does not report that the issue was released or raised unless it wrote the result of `release_issue`. Starting an in-work issue does not raise the issue number. It does not decide the issue date or the quality assurance status without asking you. It does not report that change markup was added when it did not pass `marking`.

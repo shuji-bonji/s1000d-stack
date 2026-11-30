@@ -84,7 +84,7 @@ An `applic` statement that `referencedApplicGroupRef/applicRef` points to by `ap
 
 ### Verification status
 
-By default, verification runs only the XSD (`verify: "schema"`). `verify: "full"` also checks against the BREX (Business Rules Exchange) chain and resolves references, and `verify: "none"` skips verification. A skipped step is stated explicitly as `not-run`, and a missing XSD as `schema-not-found`; neither is `valid`. A document that violates the XSD may have elements in positions that differ from the specification, so treat the reading of its content with suspicion as well.
+By default, verification runs only the XSD (`verify: "schema"`). `verify: "full"` also checks against the BREX (Business Rules Exchange) chain and resolves references, and `verify: "none"` skips verification. A skipped step is stated explicitly as `not-run`, and a missing XSD as `schema-not-found`; neither is `valid`. A document that violates the XSD may have elements in positions that differ from the specification, so treat the reading of its content with suspicion as well. Only the XSD of the same issue as the document is used. When only the XSD of another issue is present, the document is still read, the result is `schema-not-found`, and `verification.schema.missingIssue` names the missing issue (see [s1000d-verify-mcp](/s1000d-stack/mcp/verify-mcp/)).
 
 ```mermaid
 flowchart LR

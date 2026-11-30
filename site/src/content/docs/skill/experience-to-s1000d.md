@@ -51,6 +51,7 @@ flowchart LR
 - It does not write that something was converted when it could not be expressed in a data module, such as the coordinates of hotspots.
 - It does not create the applicability, condition and product cross-reference tables (ACT, CCT and PCT).
 - It does not write `schema-not-found` or `not-run` as a pass. It does not judge conformance to S1000D.
+- When only the XSD of another issue is present (`verification.schema.missingIssue`), it does not treat the document as checked against that XSD. It stops, and tells you which issue is missing and how to add its distribution.
 
 ## Installing
 

@@ -60,6 +60,8 @@ export interface VerificationStatus {
     errorCount?: number;
     validator?: string;    // 例: "libxml2-wasm 0.7.2 (libxml2 2.14.0)"
     reason?: string;       // schema-not-found / not-run の理由
+    missingIssue?: { needed: string; found: string[] }; // 文書の版と違う版の XSD しか無いとき（D-45）
+    issueNotCompared?: 'document' | 'schema' | 'both';  // 版を比べられないまま検証したとき（D-45）
   };
   brex: {
     state: 'passed' | 'violations' | 'incomplete' | 'not-run';
@@ -84,7 +86,7 @@ export interface VerificationStatus {
 |---|---|---|
 | `schema.state` | `valid` | XSD を見つけて検証し、違反が 0 |
 | | `invalid` | 違反が 1 つ以上 |
-| | `schema-not-found` | `S1000D_SPEC_DIR` が未設定、`xml_schema_flat/` が無い、`schemaLocation` から XSD の名前を得られない、版が合う XSD が無い |
+| | `schema-not-found` | `S1000D_SPEC_DIR` が未設定、`xml_schema_flat/` が無い、`schemaLocation` から XSD の名前を得られない、文書の版と同じ版の XSD が無い（候補が 1 つだけでも、版が違えば使わない。`missingIssue` に足りない版を返す。D-45） |
 | | `not-run` | `skip` で省いた |
 | `brex.state` | `passed` | すべての層で違反 0、評価できなかったルール 0、未解決の BREX 0（core の `BrexCheckReport.passed` と同じ） |
 | | `violations` | 違反が 1 つ以上 |
@@ -97,7 +99,7 @@ export interface VerificationStatus {
 
 ### 2. XSD 検証
 
-- XSD の場所: `S1000D_SPEC_DIR` の下を再帰的に探し、`brex.xsd` を含む `xml_schema_flat/` フォルダーを候補にします（利用者が内側の zip をどの名前で展開しても見つかるようにするため。background.md「MCP が探すべきもの」）。候補が複数（Issue 7 と 4.2 を並べて置いた場合）なら、対象の `schemaLocation` から得た版（`S1000D_7` → `7`）とフォルダーのパスに含まれる版の表記（`Issue 7`、`4-2`、`4.2`）を突き合わせて選びます。選べないときは `schema-not-found` にし、`list_schemas` で候補を見せます。配布物の `xml_schema_cat/catalog.xml` は `rewritePrefix` を利用者が書き換える前提のものなので使いません。
+- XSD の場所: `S1000D_SPEC_DIR` の下を再帰的に探し、`brex.xsd` を含む `xml_schema_flat/` フォルダーを候補にします（利用者が内側の zip をどの名前で展開しても見つかるようにするため。background.md「MCP が探すべきもの」）。対象の `schemaLocation` から得た版（`S1000D_7` → `7`）と、候補の `brex.xsd` から読んだ版が同じ候補を使います（フォルダー名は見ません）。同じ版の候補が無ければ、候補が 1 つだけでも使わず、`schema-not-found`（理由は `issue-mismatch`）にして `missingIssue`（`{ needed, found }`）を返します。`_notes` には、足りない版の配布物を入手して置くまでの操作を書きます（D-45、[#33](https://github.com/shuji-bonji/s1000d-stack/issues/33)）。候補が 1 つで、文書の版か XSD の版が読めず比べられないときは、その候補を使い、`issueNotCompared` を付けます。配布物の `xml_schema_cat/catalog.xml` は `rewritePrefix` を利用者が書き換える前提のものなので使いません。
 - 対象の XSD は `schemaLocation` の末尾のファイル名（`descript.xsd` など）で決めます。`parseSchemaLocation` の `schemaName` を使います。
 - `xs:import`（`xml.xsd` / `xlink.xsd` / `rdf.xsd`）の解決は、`xml_schema_flat/` 内の全 XSD を `XmlBufferInputProvider` に登録して行います（U-08 の比較結果）。この API は `@alpha` 表記なので、`SchemaValidator` の実装の中だけで使います。
 - 検証器は XSD のファイルごとに 1 つ作って使い回し、対象の `XmlDocument` は検証のたびに `dispose()` します（D-15）。検証器はサーバーの終了時に `dispose()` します。
