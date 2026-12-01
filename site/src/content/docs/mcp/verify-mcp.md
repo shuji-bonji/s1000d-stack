@@ -118,11 +118,51 @@ The default BREX is the data module that holds the rules of one issue of the spe
 - `missingIssue.needed` is the issue of the document, and `found` is the issue of the default BREX the chain leads to. In both cases `_notes` says the same in a sentence.
 - Issues are compared without their patch. A document that declares `S1000D_4-1` and a default BREX that declares `S1000D_4-1-A` are the same issue and are checked. The Issue 4.0 distribution has no default BREX that declares `S1000D_4-0`, and the latest default BREX of Issue 4.1 declares `S1000D_4-1-A`. XSDs are compared down to the patch (see the section above).
 - Only the default BREX is compared. A project BREX written against the schemas of another issue than the document is still checked.
-- The issue number named in `brexDmRef` is not used. A BREX is looked up by its DMC, and the one with the highest issue number is taken.
 - `verify_csdb` returns the counts in `totals.brexIssueMismatch` and `totals.brexWithoutDefaultBrex`.
 
 :::note[Which BREX a document follows is the project's decision]
 When `missingIssue` is set, what has to change is the data, not the environment: the `brexDmRef` of the document, or of a BREX in its chain, names the default BREX of another issue. Which BREX a document follows is decided by the project, so the server offers no candidate that rewrites `brexDmRef`.
+:::
+
+### When a `brexDmRef` gives an issue number, that issue of the BREX is used
+
+The issue number here is the issue of the BREX data module itself (`issueNumber` and `inWork` in `issueInfo`). It is not the S1000D issue. A CSDB can hold several issues of the same BREX, such as `004-00` and `005-00`. From 0.16.0, the BREX is selected as follows.
+
+| How the `brexDmRef` is written | BREX used for the check |
+| --- | --- |
+| It gives an issue number, and that issue of the BREX is in the CSDB | That issue of the BREX |
+| It gives an issue number, but that issue of the BREX is not found | The BREX with the highest issue number. `requestedNotFound` is added |
+| It gives no issue number | The BREX with the highest issue number (the same as up to 0.15.0) |
+
+`brex.layerIssues` lists the issue number that was used for each layer, from the layer nearest to the document. The second and later layers of the chain (the `brexDmRef` of a BREX) are selected by the same rule.
+
+```json
+{
+  "brex": {
+    "state": "passed",
+    "layers": 2,
+    "layerIssues": [
+      { "brex": "KENBAIKI-A-00-00-00-00A-022A-D", "requested": "003-00", "used": "003-00", "newerIssue": "004-00" },
+      { "brex": "S1000D-J-04-10-0301-00A-022A-D", "used": "001-00" }
+    ]
+  }
+}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `requested` | The issue number written in the `brexDmRef`. Absent when none is written |
+| `used` | The issue number of the BREX that was used for the check |
+| `requestedNotFound` | The BREX of the `requested` issue was not found, and another issue was used. `state` is the result against the `used` issue |
+| `newerIssue` | A newer issue of the BREX than `used` is in the CSDB. This result does not show whether the document follows the rules of the newer issue |
+| `inWork` | An in-work issue of the BREX (`inWork` is not `00`) was used. Its rules are not released and can change |
+
+- `state` does not change when `requestedNotFound`, `newerIssue` or `inWork` is added. Each of them is also written in `_notes`.
+- Issue numbers are compared as numbers (`004` and `4` are the same).
+- `verify_csdb` returns the number of documents that have such a layer in `totals.brexRequestedIssueNotFound`, `totals.brexNewerIssueAvailable` and `totals.brexInWork`.
+
+:::caution[Results can differ from 0.15.0 and earlier]
+A document whose `brexDmRef` names an issue of a BREX that is not the newest one was checked against the newest issue until 0.15.0. From 0.16.0 it is checked against the issue that is written, so the number of violations can change.
 :::
 
 ## Reading the fix suggestions

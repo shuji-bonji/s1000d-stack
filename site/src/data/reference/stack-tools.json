@@ -4,7 +4,7 @@
     {
       "id": "brex",
       "package": "@shuji-bonji/s1000d-brex-mcp",
-      "version": "0.9.1",
+      "version": "0.10.0",
       "tools": [
         {
           "name": "explain_brex",
@@ -14,7 +14,12 @@
             "properties": {
               "brex": {
                 "type": "string",
-                "description": "Which BREX to use: a file path to a BREX data module (.xml), or a DMC (e.g. \"KENBAIKI-A-00-00-00-00A-022A-D\", \"DMC-\" prefix optional) searched in csdbDirs / S1000D_CSDB_DIR / S1000D_SPEC_DIR. Omit to use the S1000D default BREX found under S1000D_SPEC_DIR."
+                "description": "Which BREX to use: a file path to a BREX data module (.xml), or a DMC (e.g. \"KENBAIKI-A-00-00-00-00A-022A-D\", \"DMC-\" prefix optional) searched in csdbDirs / S1000D_CSDB_DIR / S1000D_SPEC_DIR. Omit to use the S1000D default BREX found under S1000D_SPEC_DIR (of the issue given by \"issue\", where the tool has it)."
+              },
+              "issue": {
+                "type": "string",
+                "pattern": "^[0-9]+(\\.[0-9]+)*(\\.[A-Z])?$",
+                "description": "Only used when \"brex\" is omitted: the S1000D issue whose default BREX to use, e.g. \"7\", \"4.2\" or \"4.1\" (a patch such as \"4.1.A\" selects the default BREX of the issue it patches). When omitted too: the default issue the user set (S1000D_DEFAULT_ISSUE, or \"defaultIssue\" in ~/.config/s1000d-stack/config.json), else \"7\"; if the default BREX of only one issue is present, that one is used. A default BREX holds the rules of its own issue and its DMC differs by issue, so pass the issue of the data module in question when distributions of several issues are present. _notes says which default BREX was used when it was chosen by issue."
               },
               "csdbDirs": {
                 "type": "array",
@@ -69,7 +74,12 @@
             "properties": {
               "brex": {
                 "type": "string",
-                "description": "Which BREX to use: a file path to a BREX data module (.xml), or a DMC (e.g. \"KENBAIKI-A-00-00-00-00A-022A-D\", \"DMC-\" prefix optional) searched in csdbDirs / S1000D_CSDB_DIR / S1000D_SPEC_DIR. Omit to use the S1000D default BREX found under S1000D_SPEC_DIR."
+                "description": "Which BREX to use: a file path to a BREX data module (.xml), or a DMC (e.g. \"KENBAIKI-A-00-00-00-00A-022A-D\", \"DMC-\" prefix optional) searched in csdbDirs / S1000D_CSDB_DIR / S1000D_SPEC_DIR. Omit to use the S1000D default BREX found under S1000D_SPEC_DIR (of the issue given by \"issue\", where the tool has it)."
+              },
+              "issue": {
+                "type": "string",
+                "pattern": "^[0-9]+(\\.[0-9]+)*(\\.[A-Z])?$",
+                "description": "Only used when \"brex\" is omitted: the S1000D issue whose default BREX to use, e.g. \"7\", \"4.2\" or \"4.1\" (a patch such as \"4.1.A\" selects the default BREX of the issue it patches). When omitted too: the default issue the user set (S1000D_DEFAULT_ISSUE, or \"defaultIssue\" in ~/.config/s1000d-stack/config.json), else \"7\"; if the default BREX of only one issue is present, that one is used. A default BREX holds the rules of its own issue and its DMC differs by issue, so pass the issue of the data module in question when distributions of several issues are present. _notes says which default BREX was used when it was chosen by issue."
               },
               "csdbDirs": {
                 "type": "array",
@@ -110,7 +120,12 @@
             "properties": {
               "brex": {
                 "type": "string",
-                "description": "Which BREX to use: a file path to a BREX data module (.xml), or a DMC (e.g. \"KENBAIKI-A-00-00-00-00A-022A-D\", \"DMC-\" prefix optional) searched in csdbDirs / S1000D_CSDB_DIR / S1000D_SPEC_DIR. Omit to use the S1000D default BREX found under S1000D_SPEC_DIR."
+                "description": "Which BREX to use: a file path to a BREX data module (.xml), or a DMC (e.g. \"KENBAIKI-A-00-00-00-00A-022A-D\", \"DMC-\" prefix optional) searched in csdbDirs / S1000D_CSDB_DIR / S1000D_SPEC_DIR. Omit to use the S1000D default BREX found under S1000D_SPEC_DIR (of the issue given by \"issue\", where the tool has it)."
+              },
+              "issue": {
+                "type": "string",
+                "pattern": "^[0-9]+(\\.[0-9]+)*(\\.[A-Z])?$",
+                "description": "Only used when \"brex\" is omitted: the S1000D issue whose default BREX to use, e.g. \"7\", \"4.2\" or \"4.1\" (a patch such as \"4.1.A\" selects the default BREX of the issue it patches). When omitted too: the default issue the user set (S1000D_DEFAULT_ISSUE, or \"defaultIssue\" in ~/.config/s1000d-stack/config.json), else \"7\"; if the default BREX of only one issue is present, that one is used. A default BREX holds the rules of its own issue and its DMC differs by issue, so pass the issue of the data module in question when distributions of several issues are present. _notes says which default BREX was used when it was chosen by issue."
               },
               "csdbDirs": {
                 "type": "array",
@@ -146,7 +161,12 @@
             "properties": {
               "brex": {
                 "type": "string",
-                "description": "Which BREX to use: a file path to a BREX data module (.xml), or a DMC (e.g. \"KENBAIKI-A-00-00-00-00A-022A-D\", \"DMC-\" prefix optional) searched in csdbDirs / S1000D_CSDB_DIR / S1000D_SPEC_DIR. Omit to use the S1000D default BREX found under S1000D_SPEC_DIR."
+                "description": "Which BREX to use: a file path to a BREX data module (.xml), or a DMC (e.g. \"KENBAIKI-A-00-00-00-00A-022A-D\", \"DMC-\" prefix optional) searched in csdbDirs / S1000D_CSDB_DIR / S1000D_SPEC_DIR. Omit to use the S1000D default BREX found under S1000D_SPEC_DIR (of the issue given by \"issue\", where the tool has it)."
+              },
+              "issue": {
+                "type": "string",
+                "pattern": "^[0-9]+(\\.[0-9]+)*(\\.[A-Z])?$",
+                "description": "Only used when \"brex\" is omitted: the S1000D issue whose default BREX to use, e.g. \"7\", \"4.2\" or \"4.1\" (a patch such as \"4.1.A\" selects the default BREX of the issue it patches). When omitted too: the default issue the user set (S1000D_DEFAULT_ISSUE, or \"defaultIssue\" in ~/.config/s1000d-stack/config.json), else \"7\"; if the default BREX of only one issue is present, that one is used. A default BREX holds the rules of its own issue and its DMC differs by issue, so pass the issue of the data module in question when distributions of several issues are present. _notes says which default BREX was used when it was chosen by issue."
               },
               "csdbDirs": {
                 "type": "array",
@@ -212,7 +232,7 @@
     {
       "id": "verify",
       "package": "@shuji-bonji/s1000d-verify-mcp",
-      "version": "0.15.0",
+      "version": "0.16.0",
       "tools": [
         {
           "name": "verify_data_module",
@@ -524,7 +544,7 @@
     {
       "id": "reader",
       "package": "@shuji-bonji/s1000d-reader-mcp",
-      "version": "0.21.0",
+      "version": "0.22.0",
       "tools": [
         {
           "name": "list_data_modules",
@@ -816,7 +836,7 @@
     {
       "id": "writer",
       "package": "@shuji-bonji/s1000d-writer-mcp",
-      "version": "0.16.0",
+      "version": "0.17.0",
       "tools": [
         {
           "name": "build_data_module",

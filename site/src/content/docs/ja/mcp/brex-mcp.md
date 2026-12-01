@@ -41,6 +41,7 @@ description: BREX を LLM が読み、データモジュールを BREX に照合
 | --- | --- |
 | `S1000D_SPEC_DIR` | S1000D の配布物を展開したフォルダー。既定 BREX をこの下から探します。内側の zip も展開しておいてください |
 | `S1000D_CSDB_DIR` | プロジェクトのデータモジュールが置かれたフォルダー。`:`（Windows は `;`）区切りで複数指定できます |
+| `S1000D_DEFAULT_ISSUE` | `brex` を省いたときに使う既定 BREX の S1000D の版。`4.2` のように書きます。引数 `issue` を渡したときは、引数が優先します。どちらも無ければ Issue 7 です（0.10.0 から） |
 
 ツールの引数 `csdbDirs` でフォルダーを指定することもできます。引数で渡したときは、そのフォルダーだけを使い、`S1000D_CSDB_DIR` と設定ファイルの `csdbDirs` は使いません（足し合わせません）。既定 BREX は、これまでどおり `S1000D_SPEC_DIR` から探します。存在しないフォルダーは使わず、応答の `_notes` に書きます。BREX は、ファイルのパス、DMC（`DMC-` 接頭辞は任意）、省略（既定 BREX）のどれでも指定できます。
 
@@ -81,6 +82,13 @@ flowchart TB
 - **`unresolvedBrex` が空でない結果は不完全**です。連鎖の途中の BREX が見つからなかったので、その層の照合は行われていません。`S1000D_SPEC_DIR` か `csdbDirs` を確認してください。
 - **`skipped`** は XPath を評価できなかったルールです。空でなければ、その BREX の書き方かエンジン側の問題です。
 - **`manualChecks`** は `nonContextRules` です。機械では判定できないので、人が読んで確かめます。
+
+0.10.0 から、照合に使う BREX の選び方が 2 点変わりました。
+
+- **既定 BREX は、文書の S1000D の版のものだけに照合します。** 文書か、連鎖の中の BREX が、別の版の既定 BREX を `brexDmRef` で指しているときは、その層に照合せず、`issueMismatch` を返します（`passed` は `false`）。連鎖が既定 BREX に届かずに終わったときは、`defaultBrexReached` が `false` になります。
+- **`brexDmRef` に発行番号があれば、その発行番号の BREX に照合します。** `layers[]` の `issue` が照合に使った発行番号、`requestedIssue` が `brexDmRef` の指した発行番号です。指した発行番号の BREX が無く別の版で照合したときは `requestedIssueNotFound`、もっと新しい版があるときは `newerIssue`、作業中の版で照合したときは `inWork` が付きます。この 3 つでは `passed` は変わりません。
+
+説明のツール（`explain_brex`・`lookup_sns`・`lookup_value`・`list_notations`）は、`brex` を省くと、引数 `issue` か `S1000D_DEFAULT_ISSUE` の版の既定 BREX を使います。その版の既定 BREX が無ければ、別の版で代用せずに `not-found` を返します。
 
 ## 応答の例
 

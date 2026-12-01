@@ -9,7 +9,7 @@ S1000D Stack の MCP サーバー 4 つが持つツール 28 個を、1 つ 1 �
 
 ## s1000d-brex-mcp
 
-[s1000d-brex-mcp](/s1000d-stack/ja/mcp/brex-mcp/) 0.9.1 のツール 5 個です。
+[s1000d-brex-mcp](/s1000d-stack/ja/mcp/brex-mcp/) 0.10.0 のツール 5 個です。
 
 | ツール | 概要 |
 | --- | --- |
@@ -21,7 +21,7 @@ S1000D Stack の MCP サーバー 4 つが持つツール 28 個を、1 つ 1 �
 
 ## s1000d-verify-mcp
 
-[s1000d-verify-mcp](/s1000d-stack/ja/mcp/verify-mcp/) 0.15.0 のツール 7 個です。
+[s1000d-verify-mcp](/s1000d-stack/ja/mcp/verify-mcp/) 0.16.0 のツール 7 個です。
 
 | ツール | 概要 |
 | --- | --- |
@@ -35,7 +35,7 @@ S1000D Stack の MCP サーバー 4 つが持つツール 28 個を、1 つ 1 �
 
 ## s1000d-reader-mcp
 
-[s1000d-reader-mcp](/s1000d-stack/ja/mcp/reader-mcp/) 0.21.0 のツール 6 個です。
+[s1000d-reader-mcp](/s1000d-stack/ja/mcp/reader-mcp/) 0.22.0 のツール 6 個です。
 
 | ツール | 概要 |
 | --- | --- |
@@ -48,7 +48,7 @@ S1000D Stack の MCP サーバー 4 つが持つツール 28 個を、1 つ 1 �
 
 ## s1000d-writer-mcp
 
-[s1000d-writer-mcp](/s1000d-stack/ja/mcp/writer-mcp/) 0.16.0 のツール 10 個です。
+[s1000d-writer-mcp](/s1000d-stack/ja/mcp/writer-mcp/) 0.17.0 のツール 10 個です。
 
 | ツール | 概要 |
 | --- | --- |

@@ -118,11 +118,51 @@ S1000D の配布物には、XSD を差し替えるパッチがあります。パ
 - `missingIssue.needed` は文書の版、`found` は連鎖がつながっていた既定 BREX の版です。どちらの場合も、`_notes` に同じ内容の文を書きます。
 - 版は、パッチを外した元の版で比べます。`S1000D_4-1` を宣言した文書と、`S1000D_4-1-A` を宣言する既定 BREX は、同じ版として照合します。Issue 4.0 の配布物には `S1000D_4-0` を宣言する既定 BREX が無く、Issue 4.1 の最新の既定 BREX は `S1000D_4-1-A` を宣言しているためです。XSD は、パッチの単位まで比べます（上の節）。
 - 比べるのは既定 BREX だけです。プロジェクトの BREX が、文書と違う版のスキーマで書かれていても、照合します。
-- `brexDmRef` が指す発行番号は見ません。BREX は DMC で探し、発行番号のいちばん大きいものを使います。
 - `verify_csdb` は、件数を `totals.brexIssueMismatch` と `totals.brexWithoutDefaultBrex` で返します。
 
 :::note[どの BREX に従うかは、プロジェクトが決めます]
 `missingIssue` が付いたときに直すのは、環境ではなくデータです。文書か、連鎖の中の BREX の `brexDmRef` が、別の版の既定 BREX を名指ししています。どの BREX に従うかはプロジェクトの決定なので、サーバーは `brexDmRef` を書き換える候補を出しません。
+:::
+
+### `brexDmRef` に発行番号があれば、その発行番号の BREX に照合します
+
+ここでの発行番号は、BREX のデータモジュール自身の版（`issueInfo` の `issueNumber` と `inWork`）です。S1000D の版（Issue）とは別のものです。CSDB には、同じ DMC の BREX が `004-00`・`005-00` のように並ぶことがあります。0.16.0 から、次のように選びます。
+
+| `brexDmRef` の書き方 | 照合に使う BREX |
+| --- | --- |
+| 発行番号があり、その発行番号の BREX が CSDB にある | その発行番号の BREX |
+| 発行番号があるが、その発行番号の BREX が無い | 発行番号のいちばん大きい BREX。`requestedNotFound` が付きます |
+| 発行番号が無い | 発行番号のいちばん大きい BREX（0.15.0 までと同じ） |
+
+どの発行番号を使ったかは、`brex.layerIssues` に、文書に近い層から順に返します。連鎖の 2 層目以降（BREX が持つ `brexDmRef`）も、同じ決まりで選びます。
+
+```json
+{
+  "brex": {
+    "state": "passed",
+    "layers": 2,
+    "layerIssues": [
+      { "brex": "KENBAIKI-A-00-00-00-00A-022A-D", "requested": "003-00", "used": "003-00", "newerIssue": "004-00" },
+      { "brex": "S1000D-J-04-10-0301-00A-022A-D", "used": "001-00" }
+    ]
+  }
+}
+```
+
+| 項目 | 意味 |
+| --- | --- |
+| `requested` | `brexDmRef` に書かれていた発行番号。書かれていなければ付きません |
+| `used` | 照合に使った BREX の発行番号 |
+| `requestedNotFound` | `requested` の BREX が無く、別の発行番号で照合しました。`state` は、`used` の BREX に照合した結果です |
+| `newerIssue` | `used` より新しい発行番号の BREX が CSDB にあります。新しい版の決まりに沿っているかは、この結果からは分かりません |
+| `inWork` | 作業中の版（`inWork` が `00` でない）の BREX で照合しました。決まりは発行前で、変わることがあります |
+
+- `requestedNotFound`・`newerIssue`・`inWork` が付いても、`state` は変わりません。それぞれ `_notes` にも書きます。
+- 発行番号は数として比べます（`004` と `4` は同じです）。
+- `verify_csdb` は、当てはまる層を持つ文書の数を `totals.brexRequestedIssueNotFound`・`totals.brexNewerIssueAvailable`・`totals.brexInWork` で返します。
+
+:::caution[0.15.0 までと結果が変わることがあります]
+`brexDmRef` が、いちばん新しい版でない BREX の発行番号を指している文書は、これまで新しい版の BREX に照合していました。0.16.0 からは、書かれた発行番号の BREX に照合するので、違反の数が変わることがあります。
 :::
 
 ## 修正提案の読み方

@@ -9,7 +9,7 @@ Each of the 28 tools of the 4 S1000D Stack MCP servers has its own page. The pag
 
 ## s1000d-brex-mcp
 
-The 5 tools of [s1000d-brex-mcp](/s1000d-stack/mcp/brex-mcp/) 0.9.1.
+The 5 tools of [s1000d-brex-mcp](/s1000d-stack/mcp/brex-mcp/) 0.10.0.
 
 | Tool | Summary |
 | --- | --- |
@@ -21,7 +21,7 @@ The 5 tools of [s1000d-brex-mcp](/s1000d-stack/mcp/brex-mcp/) 0.9.1.
 
 ## s1000d-verify-mcp
 
-The 7 tools of [s1000d-verify-mcp](/s1000d-stack/mcp/verify-mcp/) 0.15.0.
+The 7 tools of [s1000d-verify-mcp](/s1000d-stack/mcp/verify-mcp/) 0.16.0.
 
 | Tool | Summary |
 | --- | --- |
@@ -35,7 +35,7 @@ The 7 tools of [s1000d-verify-mcp](/s1000d-stack/mcp/verify-mcp/) 0.15.0.
 
 ## s1000d-reader-mcp
 
-The 6 tools of [s1000d-reader-mcp](/s1000d-stack/mcp/reader-mcp/) 0.21.0.
+The 6 tools of [s1000d-reader-mcp](/s1000d-stack/mcp/reader-mcp/) 0.22.0.
 
 | Tool | Summary |
 | --- | --- |
@@ -48,7 +48,7 @@ The 6 tools of [s1000d-reader-mcp](/s1000d-stack/mcp/reader-mcp/) 0.21.0.
 
 ## s1000d-writer-mcp
 
-The 10 tools of [s1000d-writer-mcp](/s1000d-stack/mcp/writer-mcp/) 0.16.0.
+The 10 tools of [s1000d-writer-mcp](/s1000d-stack/mcp/writer-mcp/) 0.17.0.
 
 | Tool | Summary |
 | --- | --- |

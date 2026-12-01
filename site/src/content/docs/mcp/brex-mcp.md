@@ -41,6 +41,7 @@ These points are also written in the MCP `instructions` (the description placed 
 | --- | --- |
 | `S1000D_SPEC_DIR` | The folder where the S1000D distribution is extracted. The default BREX is searched for under it. Extract the inner zip files as well |
 | `S1000D_CSDB_DIR` | The folder that holds the project's data modules. Several folders can be given, separated by `:` (`;` on Windows) |
+| `S1000D_DEFAULT_ISSUE` | The S1000D issue of the default BREX that is used when `brex` is omitted, written like `4.2`. The argument `issue` takes priority. When neither is given, Issue 7 is used (from 0.10.0) |
 
 Folders can also be given with the tool argument `csdbDirs`. When the argument is given, only those folders are used; `S1000D_CSDB_DIR` and `csdbDirs` in the config file are not used (they are not added together). The default BREX is still looked up under `S1000D_SPEC_DIR`. Folders that do not exist are skipped and listed in `_notes` of the response. A BREX can be given as a file path, as a DMC (the `DMC-` prefix is optional), or omitted (the default BREX).
 
@@ -81,6 +82,13 @@ There are 3 key points for reading the result.
 - **A result whose `unresolvedBrex` is not empty is incomplete.** A BREX partway along the chain was not found, so that layer was not checked. Check `S1000D_SPEC_DIR` or `csdbDirs`.
 - **`skipped`** lists the rules whose XPath could not be evaluated. If it is not empty, the cause is either the way that BREX is written or a problem on the engine side.
 - **`manualChecks`** are the `nonContextRules`. A machine cannot decide them, so a person reads and confirms them.
+
+From 0.10.0, the BREX for a check is selected differently in 2 ways.
+
+- **A default BREX is used only for documents of its own S1000D issue.** When the document, or a BREX in its chain, names the default BREX of another issue in `brexDmRef`, that layer is not checked and `issueMismatch` is returned (`passed` is `false`). When the chain ends without reaching a default BREX, `defaultBrexReached` is `false`.
+- **When a `brexDmRef` gives an issue number, that issue of the BREX is used.** In `layers[]`, `issue` is the issue number that was used and `requestedIssue` is the issue number that the `brexDmRef` names. `requestedIssueNotFound` is added when the named issue was not found and another issue was used, `newerIssue` when a newer issue exists, and `inWork` when an in-work issue was used. None of these three changes `passed`.
+
+When `brex` is omitted, the explaining tools (`explain_brex`, `lookup_sns`, `lookup_value`, `list_notations`) use the default BREX of the issue given by the argument `issue` or by `S1000D_DEFAULT_ISSUE`. When the default BREX of that issue is not found, they return `not-found` and do not use another issue instead.
 
 ## Example response
 
