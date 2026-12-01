@@ -72,10 +72,6 @@ export interface VerificationStatus {
     skippedRules: number;  // XPath を評価できなかったルールの数
     defaultBrexReached?: boolean;                       // 照合した層の中に既定 BREX があるか（D-47）
     missingIssue?: { needed: string; found: string[] }; // 文書と違う版の既定 BREX に照合しなかったとき（D-47）
-    layerIssues?: Array<{                               // 層ごとに、どの発行番号の BREX を使ったか（D-48）
-      brex: string; requested?: string; used?: string;
-      requestedNotFound?: true; newerIssue?: string; inWork?: true;
-    }>;
     mismatchedDefaultBrex?: string;                     // そのときの既定 BREX の DMC
   };
   references: {
@@ -135,15 +131,8 @@ export interface VerificationStatus {
 - 版は、パッチを外した元の版で比べます（core の `sameBaseIssue`）。XSD とは比べ方が違います。既定 BREX のデータモジュールが宣言する版は、パッチの単位では文書と一致しないためです（Issue 4.0 の配布物には `S1000D_4-0` を宣言する既定 BREX が無く、Issue 4.1 の最新の既定 BREX は `S1000D_4-1-A` を宣言する）。
 - 比べるのは既定 BREX（core の `isDefaultBrexDmc`）だけです。プロジェクトの BREX のスキーマの版は見ません。`extraLayers` で渡した層と、版の読めない既定 BREX は、比べずに照合します。
 - `_notes` の文は core の `brexIssueNotes` が作ります。`verify_csdb` は、件数を `totals.brexIssueMismatch`・`totals.brexWithoutDefaultBrex` で返します。
-- `brexDmRef` の発行番号の扱いは、次の節（0.16.0、D-48）にあります。0.15.0 では見ていませんでした。
+- `brexDmRef` の発行番号は見ません（[#37](https://github.com/shuji-bonji/s1000d-stack/issues/37)）。
 - 調査と決定は [notes/issue-34-survey.md](../notes/issue-34-survey.md)、DECISIONS の D-47 にあります。
-
-#### `brexDmRef` の発行番号（0.16.0、D-48、#37）
-
-- `brexDmRef` に発行番号（`issueInfo`）があり、その発行番号の BREX があれば、その BREX に照合します。無ければ、発行番号のいちばん大きいものに照合します。照合は止めません。連鎖の 2 層目以降も同じです。
-- 層ごとの `requested`・`used` を `brex.layerIssues[]` に返します。指した版が無い（`requestedNotFound`）、もっと新しい版がある（`newerIssue`）、作業中の版で照合した（`inWork`）の 3 つは、`_notes` にも書きます。`state` は変えません。
-- `verify_csdb` の `totals` に、`brexRequestedIssueNotFound`・`brexNewerIssueAvailable`・`brexInWork` を返します。
-- 1 回の呼び出しの中で BREX を覚える処理（`memoResolver`）は、DMC と発行番号の組を鍵にします。DMC だけを鍵にすると、最初に引いた版が、別の版を指す文書にも使われます。
 
 ### 4. 参照の解決
 
