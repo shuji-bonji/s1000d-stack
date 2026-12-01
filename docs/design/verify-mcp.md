@@ -70,6 +70,9 @@ export interface VerificationStatus {
     unresolved: string[];  // 見つからなかった BREX の DMC
     manualChecks: number;  // nonContextRules の数（人が確認する項目）
     skippedRules: number;  // XPath を評価できなかったルールの数
+    defaultBrexReached?: boolean;                       // 照合した層の中に既定 BREX があるか（D-47）
+    missingIssue?: { needed: string; found: string[] }; // 文書と違う版の既定 BREX に照合しなかったとき（D-47）
+    mismatchedDefaultBrex?: string;                     // そのときの既定 BREX の DMC
   };
   references: {
     state: 'resolved' | 'unresolved' | 'not-run';
@@ -90,7 +93,7 @@ export interface VerificationStatus {
 | | `not-run` | `skip` で省いた |
 | `brex.state` | `passed` | すべての層で違反 0、評価できなかったルール 0、未解決の BREX 0（core の `BrexCheckReport.passed` と同じ） |
 | | `violations` | 違反が 1 つ以上 |
-| | `incomplete` | 違反は 0 だが、未解決の BREX か評価できなかったルールがある |
+| | `incomplete` | 違反は 0 だが、未解決の BREX か評価できなかったルールがある。または、文書と違う版の既定 BREX に照合しなかった（`missingIssue`。D-47） |
 | `references.state` | `resolved` / `unresolved` | 未解決が 0 か 1 以上か |
 
 `passed` は「BREX の機械で判定できるルールに違反が無い」だけを意味し、`manualChecks` が 0 でない限り人の確認が残ることを `_notes` に毎回書きます。
@@ -115,6 +118,9 @@ export interface VerificationStatus {
 
 ### 3. BREX の照合
 
+- s1000d-core の `checkAgainstBrexChain(xml, resolver, { extraLayers })` を呼ぶだけにします。解決器は `createDirectoryBrexResolver([...csdbDirs, S1000D_CSDB_DIR, S1000D_SPEC_DIR])` です。brex-mcp の `services/brex-locator.ts` にある探索の手順（既定 BREX を `DMC-S1000D-*-04-10-0301-00A-022A-D*.XML` で探し、中身の DMC が一致するものを優先する）は、2 つの MCP で重複させず、s1000d-core に移して両方から呼びます（段階 2 の作業 1）。
+- 応答の `brex` は brex-mcp の `check_against_brex` と同じ形（`layers[]`、`unresolvedBrex`、`passed`）にし、利用者が 2 つの MCP の結果を見比べられるようにします。
+
 #### 既定 BREX の版（0.15.0、D-47、#34）
 
 | 場合 | `brex` の結果 |
@@ -127,10 +133,6 @@ export interface VerificationStatus {
 - `_notes` の文は core の `brexIssueNotes` が作ります。`verify_csdb` は、件数を `totals.brexIssueMismatch`・`totals.brexWithoutDefaultBrex` で返します。
 - `brexDmRef` の発行番号は見ません（[#37](https://github.com/shuji-bonji/s1000d-stack/issues/37)）。
 - 調査と決定は [notes/issue-34-survey.md](../notes/issue-34-survey.md)、DECISIONS の D-47 にあります。
-
-
-- s1000d-core の `checkAgainstBrexChain(xml, resolver, { extraLayers })` を呼ぶだけにします。解決器は `createDirectoryBrexResolver([...csdbDirs, S1000D_CSDB_DIR, S1000D_SPEC_DIR])` です。brex-mcp の `services/brex-locator.ts` にある探索の手順（既定 BREX を `DMC-S1000D-*-04-10-0301-00A-022A-D*.XML` で探し、中身の DMC が一致するものを優先する）は、2 つの MCP で重複させず、s1000d-core に移して両方から呼びます（段階 2 の作業 1）。
-- 応答の `brex` は brex-mcp の `check_against_brex` と同じ形（`layers[]`、`unresolvedBrex`、`passed`）にし、利用者が 2 つの MCP の結果を見比べられるようにします。
 
 ### 4. 参照の解決
 
