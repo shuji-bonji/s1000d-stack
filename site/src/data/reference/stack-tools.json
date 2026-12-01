@@ -212,7 +212,7 @@
     {
       "id": "verify",
       "package": "@shuji-bonji/s1000d-verify-mcp",
-      "version": "0.14.0",
+      "version": "0.15.0",
       "tools": [
         {
           "name": "verify_data_module",
@@ -524,7 +524,7 @@
     {
       "id": "reader",
       "package": "@shuji-bonji/s1000d-reader-mcp",
-      "version": "0.20.0",
+      "version": "0.21.0",
       "tools": [
         {
           "name": "list_data_modules",
@@ -816,7 +816,7 @@
     {
       "id": "writer",
       "package": "@shuji-bonji/s1000d-writer-mcp",
-      "version": "0.15.0",
+      "version": "0.16.0",
       "tools": [
         {
           "name": "build_data_module",

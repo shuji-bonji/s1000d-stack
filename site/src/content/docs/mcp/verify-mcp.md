@@ -37,7 +37,7 @@ flowchart LR
 | | `not-run` | Skipped with `skip`, or the document is not well-formed |
 | `brex.state` | `passed` | 0 violations in every layer, 0 rules that could not be evaluated, 0 unresolved BREX |
 | | `violations` | There are violations |
-| | `incomplete` | 0 violations, but a BREX in the middle of the chain is missing or some rules cannot be evaluated. Part of the document has not been checked |
+| | `incomplete` | 0 violations, but a BREX in the middle of the chain is missing, some rules cannot be evaluated, or the default BREX of another issue was not checked (`brex.missingIssue`). Part of the document has not been checked |
 | `references.state` | `resolved` / `unresolved` | Whether the number of unresolved references is 0 or 1 or more. A `dmRef` to the specification (model identification code `S1000D`) is not counted; their number is returned in `references.specificationReferences` |
 
 :::caution[`schema-not-found` is not `valid`]
@@ -89,6 +89,41 @@ Some patches in the S1000D distributions replace the XSDs. The XSDs of a patch c
 - A patch is written with a third number up to Issue 4.0 (`4.0.1`) and with a letter from Issue 4.1 (`4.1.A`). Issues with a letter are told apart from 0.14.0; before that, `S1000D_4-1-A` was read as `4.1`.
 - In the distributions, Patch 4.1.A is the only one whose URL carries a letter. Patches 4.1.B, C and E contain no XSD, and their default BREX data modules also declare `S1000D_4-1-A`. The patches of Issue 4.2, 5.0 and 6 keep the URL of the issue they patch.
 - When `"4.1.A"` is passed as the argument `issue`, the document is validated against the XSDs of Patch 4.1.A even if it declares another issue. The result then says nothing about the issue the document itself declares.
+
+### Only the default BREX of the document's issue is checked
+
+The default BREX is the data module that holds the rules of one issue of the specification, and its DMC differs from issue to issue (the system difference code: `S1000D-J-04-10-0301-00A-022A-D` for Issue 7, `S1000D-F-…` for Issue 4.2). Passing the default BREX of another issue does not show that a document follows the rules of its own issue. From 0.15.0 the server therefore works as follows.
+
+| Case | Result in `brex` |
+| --- | --- |
+| The document, or a BREX in its chain, names the default BREX of another issue in `brexDmRef` | That default BREX is not checked. `state` is `incomplete` (`violations` when another layer has violations), and `missingIssue` and `mismatchedDefaultBrex` are set |
+| The chain ends without reaching a default BREX (for example, in a project BREX that refers to itself) | The layers in the chain are checked. `state` stays `passed`, and `defaultBrexReached` is `false` |
+| The chain ends in the default BREX of the document's issue | Checked as before. `defaultBrexReached` is `true` |
+
+```json
+{
+  "brex": {
+    "state": "incomplete",
+    "layers": 1,
+    "violationCount": 0,
+    "unresolved": [],
+    "defaultBrexReached": false,
+    "reason": "issue-mismatch: The document follows S1000D Issue 4.2, but its BREX chain leads to the default BREX of Issue 7 (S1000D-J-04-10-0301-00A-022A-D). …",
+    "missingIssue": { "needed": "4.2", "found": ["7"] },
+    "mismatchedDefaultBrex": "S1000D-J-04-10-0301-00A-022A-D"
+  }
+}
+```
+
+- `missingIssue.needed` is the issue of the document, and `found` is the issue of the default BREX the chain leads to. In both cases `_notes` says the same in a sentence.
+- Issues are compared without their patch. A document that declares `S1000D_4-1` and a default BREX that declares `S1000D_4-1-A` are the same issue and are checked. The Issue 4.0 distribution has no default BREX that declares `S1000D_4-0`, and the latest default BREX of Issue 4.1 declares `S1000D_4-1-A`. XSDs are compared down to the patch (see the section above).
+- Only the default BREX is compared. A project BREX written against the schemas of another issue than the document is still checked.
+- The issue number named in `brexDmRef` is not used. A BREX is looked up by its DMC, and the one with the highest issue number is taken.
+- `verify_csdb` returns the counts in `totals.brexIssueMismatch` and `totals.brexWithoutDefaultBrex`.
+
+:::note[Which BREX a document follows is the project's decision]
+When `missingIssue` is set, what has to change is the data, not the environment: the `brexDmRef` of the document, or of a BREX in its chain, names the default BREX of another issue. Which BREX a document follows is decided by the project, so the server offers no candidate that rewrites `brexDmRef`.
+:::
 
 ## Reading the fix suggestions
 

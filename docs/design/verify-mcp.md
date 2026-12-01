@@ -106,7 +106,28 @@ export interface VerificationStatus {
 - 違反は `XmlValidateError.details[]` の `message` / `line` / `col` / `level` と、得られれば `xpath` をそのまま返します。文章は libxml2 のもので、翻訳しません。
 - DOCTYPE の内部サブセット（`ENTITY` / `NOTATION`）は libxml2 が読めます（Bike Samples 31 件で確認済み）。宣言の列挙は引き続き s1000d-core（`@xmldom/xmldom`）が行います。
 
+#### パッチの版（0.14.0、D-46、#36）
+
+- 版は、パッチの単位まで比べます。`S1000D_4-0-2` は `4.0.2`、`S1000D_4-1-A` は `4.1.A` と読み、元の版（`4.0`・`4.1`）とは別の版として扱います（core の `parseSchemaLocation`・`readIssueFromXsd`・`compareIssues`）。
+- パッチは、Issue 4.0 までは 3 番目の数字、Issue 4.1 からは英字で表されています。配布物の中で、URL の版に英字を使っているのは Patch 4.1.A だけです。Patch 4.1.B・C・E は XSD を含まず、その既定 BREX も `S1000D_4-1-A` を宣言しています。
+- 片方の版の XSD しか置いていなければ、もう片方の版の文書は `schema-not-found`（`missingIssue`）になります。足りない版がパッチのときは、`_notes` に、その XSD が元の版の配布物の「Patches」にあることを書きます。
+- 調査は [notes/issue-36-survey.md](../notes/issue-36-survey.md) にあります。
+
 ### 3. BREX の照合
+
+#### 既定 BREX の版（0.15.0、D-47、#34）
+
+| 場合 | `brex` の結果 |
+|---|---|
+| 連鎖の中の既定 BREX の版が、文書の版と違う | その層に照合しない。`state` は `incomplete`（ほかの層に違反があれば `violations`）。`missingIssue`（`needed` は文書の版、`found` は既定 BREX の版）と `mismatchedDefaultBrex` を返す |
+| 連鎖が既定 BREX に届かない | 照合は行い、`state` は変えない。`defaultBrexReached` を `false` にする |
+
+- 版は、パッチを外した元の版で比べます（core の `sameBaseIssue`）。XSD とは比べ方が違います。既定 BREX のデータモジュールが宣言する版は、パッチの単位では文書と一致しないためです（Issue 4.0 の配布物には `S1000D_4-0` を宣言する既定 BREX が無く、Issue 4.1 の最新の既定 BREX は `S1000D_4-1-A` を宣言する）。
+- 比べるのは既定 BREX（core の `isDefaultBrexDmc`）だけです。プロジェクトの BREX のスキーマの版は見ません。`extraLayers` で渡した層と、版の読めない既定 BREX は、比べずに照合します。
+- `_notes` の文は core の `brexIssueNotes` が作ります。`verify_csdb` は、件数を `totals.brexIssueMismatch`・`totals.brexWithoutDefaultBrex` で返します。
+- `brexDmRef` の発行番号は見ません（[#37](https://github.com/shuji-bonji/s1000d-stack/issues/37)）。
+- 調査と決定は [notes/issue-34-survey.md](../notes/issue-34-survey.md)、DECISIONS の D-47 にあります。
+
 
 - s1000d-core の `checkAgainstBrexChain(xml, resolver, { extraLayers })` を呼ぶだけにします。解決器は `createDirectoryBrexResolver([...csdbDirs, S1000D_CSDB_DIR, S1000D_SPEC_DIR])` です。brex-mcp の `services/brex-locator.ts` にある探索の手順（既定 BREX を `DMC-S1000D-*-04-10-0301-00A-022A-D*.XML` で探し、中身の DMC が一致するものを優先する）は、2 つの MCP で重複させず、s1000d-core に移して両方から呼びます（段階 2 の作業 1）。
 - 応答の `brex` は brex-mcp の `check_against_brex` と同じ形（`layers[]`、`unresolvedBrex`、`passed`）にし、利用者が 2 つの MCP の結果を見比べられるようにします。

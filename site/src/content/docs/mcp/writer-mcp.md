@@ -334,6 +334,8 @@ The S1000D issue (Issue 7, 4.2 and so on) of a document built by `build_data_mod
 | The distribution of the configured issue is not present | The XML is returned, but it is not validated and not written (`writeSkipped.reason` is `schema-issue-mismatch`) |
 | The draft contains something that cannot be placed in the configured issue | Nothing is built and `input-error` is returned. The end of `error.detail` says which issue the document was to be built for and which setting that issue came from |
 
+When `brexDmRef` is omitted, the default BREX of the issue being built is written (from 0.16.0). It is chosen by issue even when distributions of several issues sit side by side under `S1000D_SPEC_DIR`. When the default BREX of that issue is not present, the default BREX of another issue is not used instead: `brexDmRef` is left out and `_notes` says why (`create_comment` returns `input-error`). A default BREX holds the rules of its own issue.
+
 :::note[Not used for existing documents]
 This setting is used only when a new document is built. An existing data module is verified, edited, revised and released in its own issue. A CSDB can hold objects of different issues, and a document whose issue differs from the setting is handled without being refused. There is no operation that rewrites an existing document to another issue.
 :::

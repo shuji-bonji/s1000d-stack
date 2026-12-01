@@ -37,7 +37,7 @@ flowchart LR
 | | `not-run` | `skip` で省いた、または整形式でない |
 | `brex.state` | `passed` | すべての層で違反 0、評価できなかったルール 0、未解決の BREX 0 |
 | | `violations` | 違反あり |
-| | `incomplete` | 違反は 0 だが、連鎖の途中の BREX が無いか、評価できないルールがある。検査されていない部分がある |
+| | `incomplete` | 違反は 0 だが、連鎖の途中の BREX が無いか、評価できないルールがあるか、文書と違う版の既定 BREX に照合しなかった（`brex.missingIssue`）。検査されていない部分がある |
 | `references.state` | `resolved` / `unresolved` | 未解決の参照が 0 か 1 以上か。仕様書（モデル識別コード `S1000D`）への `dmRef` は数えず、その件数を `references.specificationReferences` に返す |
 
 :::caution[`schema-not-found` は `valid` ではありません]
@@ -89,6 +89,41 @@ S1000D の配布物には、XSD を差し替えるパッチがあります。パ
 - パッチは、Issue 4.0 までは 3 番目の数字（`4.0.1`）、Issue 4.1 からは英字（`4.1.A`）で表されています。英字の付いた版を区別するのは 0.14.0 からです。それより前は、`S1000D_4-1-A` を `4.1` と読んでいました。
 - 配布物の中で、URL の版に英字を使っているのは Patch 4.1.A だけです。Patch 4.1.B・C・E は XSD を含まず、その既定 BREX も `S1000D_4-1-A` を宣言しています。Issue 4.2・5.0・6 のパッチは、元の版の URL のままです。
 - 引数 `issue` に `"4.1.A"` を渡すと、文書の宣言と違っても Patch 4.1.A の XSD で検証します。この場合の結果は、文書が宣言した版に沿っているかどうかを表しません。
+
+### 既定 BREX は、文書の版のものだけに照合します
+
+既定 BREX は、その版の仕様書の決まりを書いたデータモジュールで、版ごとに DMC が違います（システム差異コード。Issue 7 は `S1000D-J-04-10-0301-00A-022A-D`、Issue 4.2 は `S1000D-F-…`）。違う版の既定 BREX に通っても、文書の版の決まりに沿っていることは分かりません。そのため、次のように扱います（0.15.0 から）。
+
+| 場合 | `brex` の結果 |
+| --- | --- |
+| 文書か、連鎖の中の BREX が、文書と違う版の既定 BREX を `brexDmRef` で指している | その既定 BREX には照合しません。`state` は `incomplete`（ほかの層に違反があれば `violations`）で、`missingIssue` と `mismatchedDefaultBrex` が付きます |
+| 連鎖が、既定 BREX に届かずに終わる（自分自身を参照する自作の BREX で終わる、など） | 連鎖の層には照合します。`state` は `passed` のままで、`defaultBrexReached` が `false` になります |
+| 連鎖が、文書の版の既定 BREX で終わる | これまでどおり照合します。`defaultBrexReached` は `true` です |
+
+```json
+{
+  "brex": {
+    "state": "incomplete",
+    "layers": 1,
+    "violationCount": 0,
+    "unresolved": [],
+    "defaultBrexReached": false,
+    "reason": "issue-mismatch: The document follows S1000D Issue 4.2, but its BREX chain leads to the default BREX of Issue 7 (S1000D-J-04-10-0301-00A-022A-D). …",
+    "missingIssue": { "needed": "4.2", "found": ["7"] },
+    "mismatchedDefaultBrex": "S1000D-J-04-10-0301-00A-022A-D"
+  }
+}
+```
+
+- `missingIssue.needed` は文書の版、`found` は連鎖がつながっていた既定 BREX の版です。どちらの場合も、`_notes` に同じ内容の文を書きます。
+- 版は、パッチを外した元の版で比べます。`S1000D_4-1` を宣言した文書と、`S1000D_4-1-A` を宣言する既定 BREX は、同じ版として照合します。Issue 4.0 の配布物には `S1000D_4-0` を宣言する既定 BREX が無く、Issue 4.1 の最新の既定 BREX は `S1000D_4-1-A` を宣言しているためです。XSD は、パッチの単位まで比べます（上の節）。
+- 比べるのは既定 BREX だけです。プロジェクトの BREX が、文書と違う版のスキーマで書かれていても、照合します。
+- `brexDmRef` が指す発行番号は見ません。BREX は DMC で探し、発行番号のいちばん大きいものを使います。
+- `verify_csdb` は、件数を `totals.brexIssueMismatch` と `totals.brexWithoutDefaultBrex` で返します。
+
+:::note[どの BREX に従うかは、プロジェクトが決めます]
+`missingIssue` が付いたときに直すのは、環境ではなくデータです。文書か、連鎖の中の BREX の `brexDmRef` が、別の版の既定 BREX を名指ししています。どの BREX に従うかはプロジェクトの決定なので、サーバーは `brexDmRef` を書き換える候補を出しません。
+:::
 
 ## 修正提案の読み方
 
