@@ -26,7 +26,7 @@ flowchart LR
 
    ほかの 7 本（Data Dictionary、Example SNS など）は、MCP サーバーは読みません。展開しなくてもかまいません。内側の zip は展開後も元の zip ファイルが残りますが、MCP サーバーは zip を開かないので、残したままで問題ありません。展開先のフォルダー名は自由です（サーバーは `S1000D_SPEC_DIR` の下を探して、既定 BREX のファイル名と `brex.xsd` のある `xml_schema_flat/` を見つけます）。
 
-   Issue 4.2・4.1・4.0 系のデータモジュールを扱うときは、その版の配布物を同じように展開し、`S1000D_SPEC_DIR` にはその版のフォルダーを指定します。内側の zip とフォルダーの名前は、版によって違います。Issue 4.1 と Issue 4.0 の配布物には、同じ版の XSD のフォルダーが複数入っています（元のものと、パッチのもの）。どれを使うかは、環境変数 `S1000D_SCHEMA_DIR` で選べます。版ごとに確かめた範囲は、[全体構成の「対象とする版」](/s1000d-stack/ja/guide/architecture/#対象とする版)にあります。
+   Issue 4.2・4.1・4.0 系のデータモジュールを扱うときは、その版の配布物を同じように展開し、`S1000D_SPEC_DIR` にはその版のフォルダーを指定します。内側の zip とフォルダーの名前は、版によって違います。Issue 4.1 と Issue 4.0 の配布物には、同じ版の XSD のフォルダーが複数入っています（元のものと、パッチのもの）。どれを使うかは、環境変数 `S1000D_SCHEMA_DIR` で選べます。Issue 4.1 では、パッチを除いても中身の違う XSD が 2 組あります（`xml_schema_flat/` と `XML Schema package/Schemas/`）。違うのは `brex.xsd` と `process.xsd` で、`xml_schema_flat/` の側だけが、段落の中に乗員の手順の要素（`crewDrill` など）を置くことを許します。`XML Schema package/Schemas/` は、データ辞書に入っている XSD、Patch 4.1.A、Issue 4.2 と同じ内容なので、Issue 4.1 の文書にはこちらを `S1000D_SCHEMA_DIR` に指定することを勧めます。版ごとに確かめた範囲は、[全体構成の「対象とする版」](/s1000d-stack/ja/guide/architecture/#対象とする版)にあります。
 2. **Node.js 22 以上**。MCP サーバーは `npx` で起動できます。
 3. **MCP クライアント**。Claude Desktop や Claude Code など、MCP サーバーを登録できるものです。
 
