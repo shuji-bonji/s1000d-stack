@@ -190,7 +190,7 @@ D-33 の R-6 で最初の版から外した「発行の操作」の決定。2026
 
 ### D-48 `brexDmRef` に発行番号があれば、その発行番号の BREX で照合する（2026-12-02）
 
-2026-12-02 01:01 に、利用者が案 1 と、その対策を決めた（[#37](https://github.com/shuji-bonji/s1000d-stack/issues/37)）。D-47 の Q5 で先送りした項目。調査は [notes/issue-37-and-4.1-xsd-survey.md](./notes/issue-37-and-4.1-xsd-survey.md)。実装は core 0.28.0（未公開）。
+2026-12-02 01:01 に、利用者が案 1 と、その対策を決めた（[#37](https://github.com/shuji-bonji/s1000d-stack/issues/37)）。D-47 の Q5 で先送りした項目。調査は [notes/issue-37-and-4.1-xsd-survey.md](./notes/issue-37-and-4.1-xsd-survey.md)。実装は core 0.28.0（2026-12-02 に公開）。
 
 > [!NOTE]
 > ここでの「発行番号」は、BREX のデータモジュール自身の版（`issueInfo` の `issueNumber` と `inWork`）で、S1000D の Issue とは別のもの（D-46）。
@@ -211,7 +211,7 @@ D-33 の R-6 で最初の版から外した「発行の操作」の決定。2026
 
 ### D-49 `explain_brex` などに、説明する BREX の発行番号を渡す引数 `brexIssue` を足す（2026-12-02）
 
-2026-12-02 20:17 に、利用者が案 1 を選んだ（[#38](https://github.com/shuji-bonji/s1000d-stack/issues/38)）。D-48 の「残っていること」の 1 つ。実装は s1000d-brex-mcp 0.11.0（未公開）。core は変えていない。
+2026-12-02 20:17 に、利用者が案 1 を選んだ（[#38](https://github.com/shuji-bonji/s1000d-stack/issues/38)）。D-48 の「残っていること」の 1 つ。実装は s1000d-brex-mcp 0.11.0（2026-12-03 に公開）。core は変えていない。
 
 > [!NOTE]
 > ここでの「発行番号」は、BREX のデータモジュール自身の版（`issueInfo`）で、S1000D の Issue とは別のもの（D-46・D-48）。引数の名前も、S1000D の Issue を渡す `issue` と分けて `brexIssue` にした。
@@ -232,7 +232,7 @@ D-33 の R-6 で最初の版から外した「発行の操作」の決定。2026
 
 ### D-50 DM・PM・コメント以外の状態部の `brexDmRef` も読んで照合する。`brexDmRef` の無い IMF は照合しない（2026-12-03）
 
-2026-12-03 00:52 に、利用者が Q1〜Q4 を提案どおりと決めた（[#39](https://github.com/shuji-bonji/s1000d-stack/issues/39)）。D-48 の「残っていること」の 1 つ。調査は [notes/issue-39-survey.md](./notes/issue-39-survey.md)。実装は core 0.29.0（2026-12-03 に公開）・brex-mcp 0.12.0（未公開）。
+2026-12-03 00:52 に、利用者が Q1〜Q4 を提案どおりと決めた（[#39](https://github.com/shuji-bonji/s1000d-stack/issues/39)）。D-48 の「残っていること」の 1 つ。調査は [notes/issue-39-survey.md](./notes/issue-39-survey.md)。実装は core 0.29.0・brex-mcp 0.12.0（どちらも 2026-12-03 に公開）。
 
 - **調査で分かったこと**: #39 は「`brexDmRef` の無い IMF の扱い」を決める Issue だったが、`brexDmRef` を持つ IMF も照合されていなかった。DML・DDN・UPF も同じ。core の `readBrexDmRefOf` が、`dmStatus`・`pmStatus`・`commentStatus` しか見ていなかった。`verify_data_module` は、`brexDmRef` を持つ文書に `no brexDmRef in the document` と返していた。
 - **Q1**: `dmlStatus`・`ddnStatus`・`updateStatus`・`imfStatus`・`scormContentPackageStatus` の `brexDmRef` を読み、DM と同じように連鎖をたどって照合する。既定 BREX は、`dml.xsd`・`ddn.xsd`・`update.xsd`・`icnmetadata.xsd` を `rulesContext` に持つルールを持っている。
@@ -244,7 +244,7 @@ D-33 の R-6 で最初の版から外した「発行の操作」の決定。2026
   - DML・DDN・UPF・IMF で `brexDmRef` を持つ文書は、`brex.state` が `not-run` から `passed`・`violations`・`incomplete` のどれかになる。`verify_csdb` の集計にも数えられる。
   - `brexDmRef` が無く、BREX も名指ししていない文書は、`check_against_brex` の `passed` が `true` から `false` になる。
   - 配布物での実測（2026-12-03。サンプルのフォルダーを `csdbDirs` に、配布物全体を `S1000D_SPEC_DIR` に渡した）: Issue 7 の DML・DDN・UPF と `brexDmRef` を持つ IMF 1 本は、2 層に照合して `passed`。`brexDmRef` の無い IMF 2 本は `not-run`（`optional`）。Issue 4.2 の DML・DDN・IMF は `passed`。Issue 4.0 の DDN 2 本は `not-run`（`not-in-schema`）。Issue 4.2 の UPF と Issue 4.1 の DML・DDN・UPF は、`brexDmRef` に発行番号が無く、`S1000D_SPEC_DIR` の下にある別の Issue のサンプルの BREX に連鎖がつながったため、`incomplete`（`missingIssue`）または `violations` になった。Issue ごとにフォルダーを分けた環境では測っていない。
-- **追随（2026-12-03）**: brex-mcp 0.12.0、verify-mcp 0.17.0、reader-mcp 0.23.0、writer-mcp 0.18.0（依存を `^0.29.0` に上げた。未公開）。Skill 4 つの `not-run` の説明に、`noBrexDmRef` の区分を足した（#40 と同じ版）。
+- **追随（2026-12-03）**: brex-mcp 0.12.0、verify-mcp 0.17.0、reader-mcp 0.23.0、writer-mcp 0.18.0（依存を `^0.29.0` に上げた。2026-12-03 に公開）。Skill 4 つの `not-run` の説明に、`noBrexDmRef` の区分を足した（#40 と同じ版）。
 - **残っていること**: `check_against_brex` の `target` に、DML・DDN・IMF・UPF の識別（DML コード、ICN など）を返すこと（いまは `schema` と `schemaLocation` だけ）。
 
 ## 未決事項
