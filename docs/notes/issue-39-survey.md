@@ -76,6 +76,9 @@ Issue 7 と Issue 4.2 の Bike サンプルの DML・DDN・UPF・IMF の 10 本�
 | Q3 | Q2 で `not-run` にする場合、理由の文を IMF 用に分けるか | 分ける。「IMF は `brexDmRef` を省ける。この IMF には無いので、BREX には照合していない」という文にし、`brexDmRef` が必須の文書で無いとき（XSD 違反）と区別する |
 | Q4 | `check_against_brex` が、照合した層が 0 のときに何を返すか | `passed` を `false` にし、`_notes` に「BREX には照合していない」と理由を書く。verify-mcp の `not-run` と意味をそろえる。既存の結果が変わる（`brexDmRef` の無い文書で `passed: true` だったものが `false` になる） |
 
+> [!NOTE]
+> 2026-12-03 00:52 に、利用者が Q1〜Q4 を提案どおりと決めました（DECISIONS の D-50）。実装は core 0.29.0・brex-mcp 0.12.0 です。実装のときに、Issue 4.0 系の DM 以外の文書（XSD に `brexDmRef` を置く場所が無い）を、IMF とは別の区分（`not-in-schema`）として足しました。実装後の実測は D-50 に書いています。
+
 ## 6. 既存の結果への影響（Q1 を実装した場合）
 
 - DML・DDN・UPF・IMF で `brexDmRef` を持つ文書は、`brex.state` が `not-run` から `passed`・`violations`・`incomplete` のどれかに変わります。
