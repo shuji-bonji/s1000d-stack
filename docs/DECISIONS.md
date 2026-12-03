@@ -249,7 +249,7 @@ D-33 の R-6 で最初の版から外した「発行の操作」の決定。2026
 
 ### D-51 `target` に、DML・DDN・UPF・IMF・SCORM コンテンツパッケージの識別を入れる（2026-12-03）
 
-2026-12-03 10:48 に、利用者が Q1〜Q9 を提案どおりと決めた（[#41](https://github.com/shuji-bonji/s1000d-stack/issues/41)）。D-50 の「残っていること」。調査は [notes/issue-41-survey.md](./notes/issue-41-survey.md)。実装は core 0.30.0（2026-12-04 に公開）、brex-mcp 0.13.0、verify-mcp 0.18.0、reader-mcp 0.24.0（MCP は未公開）。
+2026-12-03 10:48 に、利用者が Q1〜Q9 を提案どおりと決めた（[#41](https://github.com/shuji-bonji/s1000d-stack/issues/41)）。D-50 の「残っていること」。調査は [notes/issue-41-survey.md](./notes/issue-41-survey.md)。実装は core 0.30.0、brex-mcp 0.13.0、verify-mcp 0.18.0、reader-mcp 0.24.0（どれも 2026-12-04 に公開）。
 
 - **起きていたこと**: DML・DDN・UPF・IMF・SCORM コンテンツパッケージを照合・検証した結果の `target` に、コードも発行番号も無かった。`check_against_brex` は `schema` と `schemaLocation` だけ、`verify_data_module` と `read_data_module` は `path`・`schemaName`・`issue` だけを返していた。XML を文字列で渡すと `path` も無く、どの文書の結果かを応答から読み取れなかった。原因は、core の `readNonDmIdent` がルート `pm` と `comment` しか読まないこと。
 - **Q1**: core の `readNonDmIdent` を、`dml`・`ddn`・`dataUpdateFile`・`icnMetadataFile`・`scormContentPackage` に広げる。3 つの MCP が同じ関数の結果を使っているので、1 か所で直る。
@@ -266,8 +266,9 @@ D-33 の R-6 で最初の版から外した「発行の操作」の決定。2026
 - **識別をファイル名から読まない理由**: Issue 4.0 の DDN はファイル名に年が無く、XML の `ddnCode` には `yearOfDataIssue` がある。Issue 4.2 の DDN は、ファイル名の年と連番の間が `_`。Issue 4.1 の DML は、ファイル名の発行番号が `001-01`、XML の `issueInfo` が `001-00`。
 - **既存の結果への影響**: 欄が増えるだけで、いまある欄の値は変わらない。`check_against_brex` の DM・PM の `target` に `issue` が加わる。
 - **実装後の実測（2026-12-03）**: 配布物の 16 本を XML の文字列で渡し、`check_against_brex`・`verify_data_module`・`check_references` の `target` に、16 本ともコードが入ることを確かめた（公開前の core を MCP に差し替えて測った）。
-- **追随（2026-12-04）**: brex-mcp 0.13.0、verify-mcp 0.18.0、reader-mcp 0.24.0、writer-mcp 0.19.0（依存を `^0.30.0` に上げた。未公開）。writer-mcp は `target` のコードを読んでいないので、依存の更新だけ。公開した core 0.30.0 を入れて、4 つのテスト（配布物を使うものを含む）が通ることを確かめた。
-- **残っていること**: MCP 4 つの公開。公開の後に、`stack.json` と、サイトの Stack リファレンス（`site/src/data/reference/stack-tools.json`）の `check_against_brex` の説明を作り直す。`read_data_module` に DML や UPF を渡したときの `identAndStatus` の扱いは、別の Issue にした（[#42](https://github.com/shuji-bonji/s1000d-stack/issues/42)）。
+- **追随（2026-12-04）**: brex-mcp 0.13.0、verify-mcp 0.18.0、reader-mcp 0.24.0、writer-mcp 0.19.0（依存を `^0.30.0` に上げた。2026-12-04 に公開）。writer-mcp は `target` のコードを読んでいないので、依存の更新だけ。公開した core 0.30.0 を入れて、4 つのテスト（配布物を使うものを含む）が通ることを確かめた。
+- **公開の後に行ったこと（2026-12-04）**: `stack.json` と、サイトの Stack リファレンス（`site/src/data/reference/stack-tools.json` と、そこから作る 58 ページ）を作り直した。Stack リファレンスは brex-mcp 0.10.0・verify-mcp 0.16.0 のときのままだったので、0.11.0 以降に足した引数（`brexIssue` など）と説明も、今回入った。
+- **残っていること**: `read_data_module` に DML や UPF を渡したときの `identAndStatus` の扱いは、別の Issue にした（[#42](https://github.com/shuji-bonji/s1000d-stack/issues/42)）。
 
 ## 未決事項
 
