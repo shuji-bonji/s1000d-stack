@@ -4,7 +4,7 @@
     {
       "id": "brex",
       "package": "@shuji-bonji/s1000d-brex-mcp",
-      "version": "0.13.0",
+      "version": "0.15.0",
       "tools": [
         {
           "name": "explain_brex",
@@ -14,7 +14,7 @@
             "properties": {
               "brex": {
                 "type": "string",
-                "description": "Which BREX to use: a file path to a BREX data module (.xml), or a DMC (e.g. \"KENBAIKI-A-00-00-00-00A-022A-D\", \"DMC-\" prefix optional) searched in csdbDirs / S1000D_CSDB_DIR / S1000D_SPEC_DIR. Omit to use the S1000D default BREX found under S1000D_SPEC_DIR (of the issue given by \"issue\", where the tool has it)."
+                "description": "Which BREX to use: a file path to a BREX data module (.xml; absolute, or relative to an input folder S1000D_INPUT_DIRS or the CSDB; it must be inside one of them), or a DMC (e.g. \"KENBAIKI-A-00-00-00-00A-022A-D\", \"DMC-\" prefix optional) searched in the CSDB (S1000D_CSDB_DIR) and S1000D_SPEC_DIR. Omit to use the S1000D default BREX found under S1000D_SPEC_DIR (of the issue given by \"issue\", where the tool has it)."
               },
               "issue": {
                 "type": "string",
@@ -31,7 +31,8 @@
                 "items": {
                   "type": "string"
                 },
-                "description": "CSDB folders to search for BREX by DMC (default: S1000D_CSDB_DIR / the config file; S1000D_SPEC_DIR is always searched for the S1000D default BREX). When given, these folders replace S1000D_CSDB_DIR and the csdbDirs of the config file (they are not added to them); folders that do not exist are skipped and reported in _notes."
+                "deprecated": true,
+                "description": "REMOVED in 0.15.0 — do not pass. The CSDB is set by the user at startup (S1000D_CSDB_DIR or \"csdbDirs\" in the config file); passing this argument returns the error \"argument-removed\"."
               },
               "kind": {
                 "type": "string",
@@ -69,6 +70,10 @@
               }
             },
             "additionalProperties": false
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
           }
         },
         {
@@ -79,7 +84,7 @@
             "properties": {
               "brex": {
                 "type": "string",
-                "description": "Which BREX to use: a file path to a BREX data module (.xml), or a DMC (e.g. \"KENBAIKI-A-00-00-00-00A-022A-D\", \"DMC-\" prefix optional) searched in csdbDirs / S1000D_CSDB_DIR / S1000D_SPEC_DIR. Omit to use the S1000D default BREX found under S1000D_SPEC_DIR (of the issue given by \"issue\", where the tool has it)."
+                "description": "Which BREX to use: a file path to a BREX data module (.xml; absolute, or relative to an input folder S1000D_INPUT_DIRS or the CSDB; it must be inside one of them), or a DMC (e.g. \"KENBAIKI-A-00-00-00-00A-022A-D\", \"DMC-\" prefix optional) searched in the CSDB (S1000D_CSDB_DIR) and S1000D_SPEC_DIR. Omit to use the S1000D default BREX found under S1000D_SPEC_DIR (of the issue given by \"issue\", where the tool has it)."
               },
               "issue": {
                 "type": "string",
@@ -96,7 +101,8 @@
                 "items": {
                   "type": "string"
                 },
-                "description": "CSDB folders to search for BREX by DMC (default: S1000D_CSDB_DIR / the config file; S1000D_SPEC_DIR is always searched for the S1000D default BREX). When given, these folders replace S1000D_CSDB_DIR and the csdbDirs of the config file (they are not added to them); folders that do not exist are skipped and reported in _notes."
+                "deprecated": true,
+                "description": "REMOVED in 0.15.0 — do not pass. The CSDB is set by the user at startup (S1000D_CSDB_DIR or \"csdbDirs\" in the config file); passing this argument returns the error \"argument-removed\"."
               },
               "dmc": {
                 "type": "string",
@@ -120,6 +126,10 @@
               }
             },
             "additionalProperties": false
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
           }
         },
         {
@@ -130,7 +140,7 @@
             "properties": {
               "brex": {
                 "type": "string",
-                "description": "Which BREX to use: a file path to a BREX data module (.xml), or a DMC (e.g. \"KENBAIKI-A-00-00-00-00A-022A-D\", \"DMC-\" prefix optional) searched in csdbDirs / S1000D_CSDB_DIR / S1000D_SPEC_DIR. Omit to use the S1000D default BREX found under S1000D_SPEC_DIR (of the issue given by \"issue\", where the tool has it)."
+                "description": "Which BREX to use: a file path to a BREX data module (.xml; absolute, or relative to an input folder S1000D_INPUT_DIRS or the CSDB; it must be inside one of them), or a DMC (e.g. \"KENBAIKI-A-00-00-00-00A-022A-D\", \"DMC-\" prefix optional) searched in the CSDB (S1000D_CSDB_DIR) and S1000D_SPEC_DIR. Omit to use the S1000D default BREX found under S1000D_SPEC_DIR (of the issue given by \"issue\", where the tool has it)."
               },
               "issue": {
                 "type": "string",
@@ -147,7 +157,8 @@
                 "items": {
                   "type": "string"
                 },
-                "description": "CSDB folders to search for BREX by DMC (default: S1000D_CSDB_DIR / the config file; S1000D_SPEC_DIR is always searched for the S1000D default BREX). When given, these folders replace S1000D_CSDB_DIR and the csdbDirs of the config file (they are not added to them); folders that do not exist are skipped and reported in _notes."
+                "deprecated": true,
+                "description": "REMOVED in 0.15.0 — do not pass. The CSDB is set by the user at startup (S1000D_CSDB_DIR or \"csdbDirs\" in the config file); passing this argument returns the error \"argument-removed\"."
               },
               "target": {
                 "type": "string",
@@ -166,6 +177,10 @@
               "target"
             ],
             "additionalProperties": false
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
           }
         },
         {
@@ -176,7 +191,7 @@
             "properties": {
               "brex": {
                 "type": "string",
-                "description": "Which BREX to use: a file path to a BREX data module (.xml), or a DMC (e.g. \"KENBAIKI-A-00-00-00-00A-022A-D\", \"DMC-\" prefix optional) searched in csdbDirs / S1000D_CSDB_DIR / S1000D_SPEC_DIR. Omit to use the S1000D default BREX found under S1000D_SPEC_DIR (of the issue given by \"issue\", where the tool has it)."
+                "description": "Which BREX to use: a file path to a BREX data module (.xml; absolute, or relative to an input folder S1000D_INPUT_DIRS or the CSDB; it must be inside one of them), or a DMC (e.g. \"KENBAIKI-A-00-00-00-00A-022A-D\", \"DMC-\" prefix optional) searched in the CSDB (S1000D_CSDB_DIR) and S1000D_SPEC_DIR. Omit to use the S1000D default BREX found under S1000D_SPEC_DIR (of the issue given by \"issue\", where the tool has it)."
               },
               "issue": {
                 "type": "string",
@@ -193,7 +208,8 @@
                 "items": {
                   "type": "string"
                 },
-                "description": "CSDB folders to search for BREX by DMC (default: S1000D_CSDB_DIR / the config file; S1000D_SPEC_DIR is always searched for the S1000D default BREX). When given, these folders replace S1000D_CSDB_DIR and the csdbDirs of the config file (they are not added to them); folders that do not exist are skipped and reported in _notes."
+                "deprecated": true,
+                "description": "REMOVED in 0.15.0 — do not pass. The CSDB is set by the user at startup (S1000D_CSDB_DIR or \"csdbDirs\" in the config file); passing this argument returns the error \"argument-removed\"."
               },
               "context": {
                 "type": "string",
@@ -201,6 +217,10 @@
               }
             },
             "additionalProperties": false
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
           }
         },
         {
@@ -211,7 +231,7 @@
             "properties": {
               "path": {
                 "type": "string",
-                "description": "File path of the data module to check."
+                "description": "File path of the data module to check: absolute, or relative to an input folder (S1000D_INPUT_DIRS) or the CSDB. It must be inside one of them."
               },
               "xml": {
                 "type": "string",
@@ -219,7 +239,7 @@
               },
               "brex": {
                 "type": "string",
-                "description": "A specific BREX (file path or DMC) to check against. With followChain=false it is the only layer; otherwise it is added to the chain. A DMC selects the largest issue of that BREX unless \"brexIssue\" is given."
+                "description": "A specific BREX (file path or DMC; a file path follows the same rule as \"path\") to check against. With followChain=false it is the only layer; otherwise it is added to the chain. A DMC selects the largest issue of that BREX unless \"brexIssue\" is given."
               },
               "brexIssue": {
                 "type": "string",
@@ -236,7 +256,8 @@
                 "items": {
                   "type": "string"
                 },
-                "description": "CSDB folders to search for BREX by DMC (default: S1000D_CSDB_DIR / the config file; S1000D_SPEC_DIR is always searched for the S1000D default BREX). When given, these folders replace S1000D_CSDB_DIR and the csdbDirs of the config file (they are not added to them); folders that do not exist are skipped and reported in _notes."
+                "deprecated": true,
+                "description": "REMOVED in 0.15.0 — do not pass. The CSDB is set by the user at startup (S1000D_CSDB_DIR or \"csdbDirs\" in the config file); passing this argument returns the error \"argument-removed\"."
               },
               "includeManualChecks": {
                 "type": "boolean",
@@ -250,6 +271,10 @@
               }
             },
             "additionalProperties": false
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
           }
         }
       ]
@@ -257,7 +282,7 @@
     {
       "id": "verify",
       "package": "@shuji-bonji/s1000d-verify-mcp",
-      "version": "0.18.0",
+      "version": "0.20.0",
       "tools": [
         {
           "name": "verify_data_module",
@@ -267,18 +292,15 @@
             "properties": {
               "path": {
                 "type": "string",
-                "description": "File path of the data module (or PM) to check."
+                "description": "File path of the data module (or PM) to check: absolute, or relative to a CSDB folder or an input folder (S1000D_INPUT_DIRS). It must be inside one of them."
               },
               "xml": {
                 "type": "string",
                 "description": "The document as an XML string (alternative to path; max 5 MB)."
               },
               "csdbDirs": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "description": "CSDB folders to search for referenced data modules, publication modules, ICN files and BREX (default: S1000D_CSDB_DIR / the config file; BREX is also searched under S1000D_SPEC_DIR). When given, these folders replace S1000D_CSDB_DIR and the csdbDirs of the config file (they are not added to them); folders that do not exist are skipped and reported in _notes."
+                "deprecated": true,
+                "description": "REMOVED in 0.20.0 — do not pass. The CSDB is set when the server starts (S1000D_CSDB_DIR or \"csdbDirs\" in ~/.config/s1000d-stack/config.json); passing this returns the error \"argument-removed\"."
               },
               "skip": {
                 "type": "array",
@@ -309,6 +331,10 @@
               }
             },
             "additionalProperties": false
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
           }
         },
         {
@@ -319,7 +345,7 @@
             "properties": {
               "path": {
                 "type": "string",
-                "description": "File path of the data module (or PM) to check."
+                "description": "File path of the data module (or PM) to check: absolute, or relative to a CSDB folder or an input folder (S1000D_INPUT_DIRS). It must be inside one of them."
               },
               "xml": {
                 "type": "string",
@@ -336,6 +362,10 @@
               }
             },
             "additionalProperties": false
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
           }
         },
         {
@@ -346,18 +376,15 @@
             "properties": {
               "path": {
                 "type": "string",
-                "description": "File path of the data module (or PM) to check."
+                "description": "File path of the data module (or PM) to check: absolute, or relative to a CSDB folder or an input folder (S1000D_INPUT_DIRS). It must be inside one of them."
               },
               "xml": {
                 "type": "string",
                 "description": "The document as an XML string (alternative to path; max 5 MB)."
               },
               "csdbDirs": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "description": "CSDB folders to search for referenced data modules, publication modules, ICN files and BREX (default: S1000D_CSDB_DIR / the config file; BREX is also searched under S1000D_SPEC_DIR). When given, these folders replace S1000D_CSDB_DIR and the csdbDirs of the config file (they are not added to them); folders that do not exist are skipped and reported in _notes."
+                "deprecated": true,
+                "description": "REMOVED in 0.20.0 — do not pass. The CSDB is set when the server starts (S1000D_CSDB_DIR or \"csdbDirs\" in ~/.config/s1000d-stack/config.json); passing this returns the error \"argument-removed\"."
               },
               "kinds": {
                 "type": "array",
@@ -385,20 +412,21 @@
               }
             },
             "additionalProperties": false
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
           }
         },
         {
           "name": "verify_csdb",
-          "description": "Verify every CSDB object (data modules by default; optionally publication modules etc.) found in the given folders, and return one VerificationStatus per object plus totals (valid / XSD errors / BREX violations / unresolved references / unreadable). Use offset/limit to page. Pass reportPath to also write the full JSON report to a file.",
+          "description": "Verify every CSDB object (data modules by default; optionally publication modules etc.) in the CSDB set when the server starts (S1000D_CSDB_DIR), and return one VerificationStatus per object plus totals (valid / XSD errors / BREX violations / unresolved references / unreadable). Use offset/limit to page. Pass reportFile to also write the full JSON report to a file in the report folder (S1000D_REPORT_DIR).",
           "inputSchema": {
             "type": "object",
             "properties": {
               "csdbDirs": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "description": "Folders to verify (default: S1000D_CSDB_DIR / the config file). Referenced objects are also searched here. When given, these folders replace S1000D_CSDB_DIR and the csdbDirs of the config file (they are not added to them); folders that do not exist are skipped and reported in _notes."
+                "deprecated": true,
+                "description": "REMOVED in 0.20.0 — do not pass. The CSDB is set when the server starts (S1000D_CSDB_DIR or \"csdbDirs\" in ~/.config/s1000d-stack/config.json); passing this returns the error \"argument-removed\"."
               },
               "include": {
                 "type": "array",
@@ -438,12 +466,27 @@
                 "description": "Objects per call (default 100, max 1000).",
                 "default": 100
               },
-              "reportPath": {
+              "reportFile": {
                 "type": "string",
-                "description": "If given, the full report (all details) is written to this JSON file; the response keeps only the statuses."
+                "description": "If given, the full report (all details) is also written to this JSON file, and the response keeps only the statuses. A path relative to the report folder set when the server starts (S1000D_REPORT_DIR or \"reportDir\" in the config file), such as \"csdb-verify.json\" or \"2026-12-12/csdb-verify.json\": letters, digits, \".\", \"_\", \"-\" and \"/\" only, ending in .json. Missing subfolders are created. Without a report folder this is refused with \"report-dir-not-set\"."
+              },
+              "overwrite": {
+                "type": "boolean",
+                "description": "Replace reportFile if it already exists (default false: an existing file is refused with \"report-exists\").",
+                "default": false
+              },
+              "reportPath": {
+                "deprecated": true,
+                "description": "REMOVED in 0.20.0 — do not pass. Use reportFile (a path relative to the report folder); passing this returns the error \"argument-removed\"."
               }
             },
             "additionalProperties": false
+          },
+          "annotations": {
+            "readOnlyHint": false,
+            "destructiveHint": true,
+            "idempotentHint": false,
+            "openWorldHint": false
           }
         },
         {
@@ -454,18 +497,15 @@
             "properties": {
               "path": {
                 "type": "string",
-                "description": "File path of the data module (or PM) to check."
+                "description": "File path of the data module (or PM) to check: absolute, or relative to a CSDB folder or an input folder (S1000D_INPUT_DIRS). It must be inside one of them."
               },
               "xml": {
                 "type": "string",
                 "description": "The document as an XML string (alternative to path; max 5 MB)."
               },
               "csdbDirs": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "description": "CSDB folders to search for referenced data modules, publication modules, ICN files and BREX (default: S1000D_CSDB_DIR / the config file; BREX is also searched under S1000D_SPEC_DIR). When given, these folders replace S1000D_CSDB_DIR and the csdbDirs of the config file (they are not added to them); folders that do not exist are skipped and reported in _notes."
+                "deprecated": true,
+                "description": "REMOVED in 0.20.0 — do not pass. The CSDB is set when the server starts (S1000D_CSDB_DIR or \"csdbDirs\" in ~/.config/s1000d-stack/config.json); passing this returns the error \"argument-removed\"."
               },
               "skip": {
                 "type": "array",
@@ -517,6 +557,10 @@
               }
             },
             "additionalProperties": false
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
           }
         },
         {
@@ -534,11 +578,8 @@
                 "description": "The DML or DDN as an XML string (alternative to path; max 5 MB)."
               },
               "csdbDirs": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "description": "CSDB folders to search for referenced data modules, publication modules, ICN files and BREX (default: S1000D_CSDB_DIR / the config file; BREX is also searched under S1000D_SPEC_DIR). When given, these folders replace S1000D_CSDB_DIR and the csdbDirs of the config file (they are not added to them); folders that do not exist are skipped and reported in _notes."
+                "deprecated": true,
+                "description": "REMOVED in 0.20.0 — do not pass. The CSDB is set when the server starts (S1000D_CSDB_DIR or \"csdbDirs\" in ~/.config/s1000d-stack/config.json); passing this returns the error \"argument-removed\"."
               },
               "includeFound": {
                 "type": "boolean",
@@ -553,6 +594,10 @@
                 "description": "Maximum entries and notListed objects to return per list (default 200, max 5000)."
               }
             }
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
           }
         },
         {
@@ -562,6 +607,10 @@
             "type": "object",
             "properties": {},
             "additionalProperties": false
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
           }
         }
       ]
@@ -569,7 +618,7 @@
     {
       "id": "reader",
       "package": "@shuji-bonji/s1000d-reader-mcp",
-      "version": "0.24.0",
+      "version": "0.26.0",
       "tools": [
         {
           "name": "list_data_modules",
@@ -578,11 +627,8 @@
             "type": "object",
             "properties": {
               "csdbDirs": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "description": "CSDB folders to search for data modules by DMC, referenced objects, ACT/CCT/PCT and BREX (default: S1000D_CSDB_DIR / the config file). When given, these folders replace S1000D_CSDB_DIR and the csdbDirs of the config file (they are not added to them); folders that do not exist are skipped and reported in _notes."
+                "deprecated": true,
+                "description": "REMOVED in 0.26.0 — do not pass. The CSDB is set when the server starts (S1000D_CSDB_DIR or \"csdbDirs\" in ~/.config/s1000d-stack/config.json); passing this returns the error \"argument-removed\"."
               },
               "include": {
                 "type": "array",
@@ -637,6 +683,10 @@
               }
             },
             "additionalProperties": false
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
           }
         },
         {
@@ -647,7 +697,7 @@
             "properties": {
               "path": {
                 "type": "string",
-                "description": "File path of the document."
+                "description": "File path of the document: absolute, or relative to a CSDB folder or an input folder (S1000D_INPUT_DIRS). It must be inside one of them."
               },
               "xml": {
                 "type": "string",
@@ -658,11 +708,8 @@
                 "description": "DMC of the data module to read from the CSDB (e.g. \"S1000DBIKE-AAA-D00-00-00-00AA-041A-A\"; \"DMC-\" prefix optional). Alternative to path/xml."
               },
               "csdbDirs": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "description": "CSDB folders to search for data modules by DMC, referenced objects, ACT/CCT/PCT and BREX (default: S1000D_CSDB_DIR / the config file). When given, these folders replace S1000D_CSDB_DIR and the csdbDirs of the config file (they are not added to them); folders that do not exist are skipped and reported in _notes."
+                "deprecated": true,
+                "description": "REMOVED in 0.26.0 — do not pass. The CSDB is set when the server starts (S1000D_CSDB_DIR or \"csdbDirs\" in ~/.config/s1000d-stack/config.json); passing this returns the error \"argument-removed\"."
               },
               "product": {
                 "type": "object",
@@ -724,6 +771,10 @@
               }
             },
             "additionalProperties": false
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
           }
         },
         {
@@ -734,7 +785,7 @@
             "properties": {
               "path": {
                 "type": "string",
-                "description": "File path of the document."
+                "description": "File path of the document: absolute, or relative to a CSDB folder or an input folder (S1000D_INPUT_DIRS). It must be inside one of them."
               },
               "xml": {
                 "type": "string",
@@ -745,11 +796,8 @@
                 "description": "PMC to read from the CSDB (e.g. \"S1000DBIKE-B6865-EPWG1-00\"; \"PMC-\" prefix optional). Alternative to path/xml."
               },
               "csdbDirs": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "description": "CSDB folders to search for data modules by DMC, referenced objects, ACT/CCT/PCT and BREX (default: S1000D_CSDB_DIR / the config file). When given, these folders replace S1000D_CSDB_DIR and the csdbDirs of the config file (they are not added to them); folders that do not exist are skipped and reported in _notes."
+                "deprecated": true,
+                "description": "REMOVED in 0.26.0 — do not pass. The CSDB is set when the server starts (S1000D_CSDB_DIR or \"csdbDirs\" in ~/.config/s1000d-stack/config.json); passing this returns the error \"argument-removed\"."
               },
               "verify": {
                 "type": "string",
@@ -763,6 +811,10 @@
               }
             },
             "additionalProperties": false
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
           }
         },
         {
@@ -785,17 +837,18 @@
               },
               "fromPath": {
                 "type": "string",
-                "description": "Data module whose DOCTYPE declares the ICN entity (optional)."
+                "description": "Data module whose DOCTYPE declares the ICN entity (optional). Absolute, or relative to a CSDB folder or an input folder; it must be inside one of them."
               },
               "csdbDirs": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "description": "CSDB folders to search for data modules by DMC, referenced objects, ACT/CCT/PCT and BREX (default: S1000D_CSDB_DIR / the config file). When given, these folders replace S1000D_CSDB_DIR and the csdbDirs of the config file (they are not added to them); folders that do not exist are skipped and reported in _notes."
+                "deprecated": true,
+                "description": "REMOVED in 0.26.0 — do not pass. The CSDB is set when the server starts (S1000D_CSDB_DIR or \"csdbDirs\" in ~/.config/s1000d-stack/config.json); passing this returns the error \"argument-removed\"."
               }
             },
             "additionalProperties": false
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
           }
         },
         {
@@ -806,7 +859,7 @@
             "properties": {
               "path": {
                 "type": "string",
-                "description": "File path of the document."
+                "description": "File path of the document: absolute, or relative to a CSDB folder or an input folder (S1000D_INPUT_DIRS). It must be inside one of them."
               },
               "xml": {
                 "type": "string",
@@ -817,14 +870,15 @@
                 "description": "DMC of the data module to read from the CSDB (e.g. \"S1000DBIKE-AAA-D00-00-00-00AA-041A-A\"; \"DMC-\" prefix optional). Alternative to path/xml."
               },
               "csdbDirs": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "description": "CSDB folders to search for data modules by DMC, referenced objects, ACT/CCT/PCT and BREX (default: S1000D_CSDB_DIR / the config file). When given, these folders replace S1000D_CSDB_DIR and the csdbDirs of the config file (they are not added to them); folders that do not exist are skipped and reported in _notes."
+                "deprecated": true,
+                "description": "REMOVED in 0.26.0 — do not pass. The CSDB is set when the server starts (S1000D_CSDB_DIR or \"csdbDirs\" in ~/.config/s1000d-stack/config.json); passing this returns the error \"argument-removed\"."
               }
             },
             "additionalProperties": false
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
           }
         },
         {
@@ -835,7 +889,7 @@
             "properties": {
               "path": {
                 "type": "string",
-                "description": "File path of the document."
+                "description": "File path of the document: absolute, or relative to a CSDB folder or an input folder (S1000D_INPUT_DIRS). It must be inside one of them."
               },
               "xml": {
                 "type": "string",
@@ -846,14 +900,15 @@
                 "description": "ICN whose IMF to read from the CSDB (e.g. \"C0419-S1000D0360-001-01\" or \"ICN-C0419-…\")."
               },
               "csdbDirs": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "description": "CSDB folders to search for data modules by DMC, referenced objects, ACT/CCT/PCT and BREX (default: S1000D_CSDB_DIR / the config file). When given, these folders replace S1000D_CSDB_DIR and the csdbDirs of the config file (they are not added to them); folders that do not exist are skipped and reported in _notes."
+                "deprecated": true,
+                "description": "REMOVED in 0.26.0 — do not pass. The CSDB is set when the server starts (S1000D_CSDB_DIR or \"csdbDirs\" in ~/.config/s1000d-stack/config.json); passing this returns the error \"argument-removed\"."
               }
             },
             "additionalProperties": false
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
           }
         }
       ]
@@ -861,7 +916,7 @@
     {
       "id": "writer",
       "package": "@shuji-bonji/s1000d-writer-mcp",
-      "version": "0.19.0",
+      "version": "0.21.0",
       "tools": [
         {
           "name": "build_data_module",
@@ -1143,11 +1198,12 @@
                 "items": {
                   "type": "string"
                 },
-                "description": "CSDB folders used to resolve references, find BREX and number new objects (default: S1000D_CSDB_DIR / the config file). The FIRST folder is also where write: true writes (it may not exist yet). When given, these folders replace S1000D_CSDB_DIR and the csdbDirs of the config file (they are not added to them); other folders that do not exist are skipped and reported in _notes."
+                "deprecated": true,
+                "description": "REMOVED in 0.21.0 — do not pass. The CSDB is set by the user at startup (S1000D_CSDB_DIR or \"csdbDirs\" in the config file; the first folder is where write: true writes); passing this argument returns the error \"argument-removed\"."
               },
               "write": {
                 "type": "boolean",
-                "description": "Write the result into the CSDB (the first folder of csdbDirs / S1000D_CSDB_DIR). Default false: the XML is only returned. Nothing is written when the XML is not valid against the XSD unless allowInvalid is true. Nothing is written either when only the schemas of another S1000D issue are present, so that the XML could not be validated (writeSkipped.reason \"schema-issue-mismatch\"; allowInvalid does not change this).",
+                "description": "Write the result into the CSDB (the first folder of S1000D_CSDB_DIR / \"csdbDirs\" in the config file). Default false: the XML is only returned. Nothing is written when the XML is not valid against the XSD unless allowInvalid is true. Nothing is written either when only the schemas of another S1000D issue are present, so that the XML could not be validated (writeSkipped.reason \"schema-issue-mismatch\"; allowInvalid does not change this).",
                 "default": false
               },
               "overwrite": {
@@ -2077,6 +2133,12 @@
                 "additionalProperties": false
               }
             }
+          },
+          "annotations": {
+            "readOnlyHint": false,
+            "destructiveHint": true,
+            "idempotentHint": false,
+            "openWorldHint": false
           }
         },
         {
@@ -2091,7 +2153,7 @@
               },
               "manualPath": {
                 "type": "string",
-                "description": "Path of a manual JSON file. Relative asset paths are resolved from its folder."
+                "description": "Path of a manual JSON file: absolute, or relative to an input folder (S1000D_INPUT_DIRS) or the CSDB; it must be inside one of them. Relative asset paths are resolved from its folder."
               },
               "allocation": {
                 "description": "Numbering rules and the ledger. infoCodeByKind must give the info codes for descript, proced, process and fault (there is no default).",
@@ -2327,18 +2389,19 @@
               },
               "assetBaseDir": {
                 "type": "string",
-                "description": "Folder the relative Asset.source.path values are resolved from (default: the folder of manualPath)."
+                "description": "Folder the relative Asset.source.path values are resolved from (default: the folder of manualPath). Absolute, or relative to an input folder or the CSDB. The folder and every original file must be inside an input folder (S1000D_INPUT_DIRS) or the CSDB."
               },
               "csdbDirs": {
                 "type": "array",
                 "items": {
                   "type": "string"
                 },
-                "description": "CSDB folders used to resolve references, find BREX and number new objects (default: S1000D_CSDB_DIR / the config file). The FIRST folder is also where write: true writes (it may not exist yet). When given, these folders replace S1000D_CSDB_DIR and the csdbDirs of the config file (they are not added to them); other folders that do not exist are skipped and reported in _notes."
+                "deprecated": true,
+                "description": "REMOVED in 0.21.0 — do not pass. The CSDB is set by the user at startup (S1000D_CSDB_DIR or \"csdbDirs\" in the config file; the first folder is where write: true writes); passing this argument returns the error \"argument-removed\"."
               },
               "write": {
                 "type": "boolean",
-                "description": "Write the result into the CSDB (the first folder of csdbDirs / S1000D_CSDB_DIR). Default false: the XML is only returned. Nothing is written when the XML is not valid against the XSD unless allowInvalid is true. Nothing is written either when only the schemas of another S1000D issue are present, so that the XML could not be validated (writeSkipped.reason \"schema-issue-mismatch\"; allowInvalid does not change this).",
+                "description": "Write the result into the CSDB (the first folder of S1000D_CSDB_DIR / \"csdbDirs\" in the config file). Default false: the XML is only returned. Nothing is written when the XML is not valid against the XSD unless allowInvalid is true. Nothing is written either when only the schemas of another S1000D issue are present, so that the XML could not be validated (writeSkipped.reason \"schema-issue-mismatch\"; allowInvalid does not change this).",
                 "default": false
               },
               "overwrite": {
@@ -3249,6 +3312,12 @@
                 "additionalProperties": false
               }
             }
+          },
+          "annotations": {
+            "readOnlyHint": false,
+            "destructiveHint": true,
+            "idempotentHint": false,
+            "openWorldHint": false
           }
         },
         {
@@ -3259,7 +3328,7 @@
             "properties": {
               "path": {
                 "type": "string",
-                "description": "File path of the document."
+                "description": "File path of the document: absolute, or relative to an input folder (S1000D_INPUT_DIRS) or the CSDB. It must be inside one of them. A file in an input folder is read but never written back (write: true returns the XML with writeSkipped.reason \"read-only-location\")."
               },
               "xml": {
                 "type": "string",
@@ -3270,7 +3339,8 @@
                 "items": {
                   "type": "string"
                 },
-                "description": "CSDB folders used to resolve references, find BREX and number new objects (default: S1000D_CSDB_DIR / the config file). The FIRST folder is also where write: true writes (it may not exist yet). When given, these folders replace S1000D_CSDB_DIR and the csdbDirs of the config file (they are not added to them); other folders that do not exist are skipped and reported in _notes."
+                "deprecated": true,
+                "description": "REMOVED in 0.21.0 — do not pass. The CSDB is set by the user at startup (S1000D_CSDB_DIR or \"csdbDirs\" in the config file; the first folder is where write: true writes); passing this argument returns the error \"argument-removed\"."
               },
               "selections": {
                 "type": "array",
@@ -3348,7 +3418,7 @@
               },
               "write": {
                 "type": "boolean",
-                "description": "Write the result into the CSDB (the first folder of csdbDirs / S1000D_CSDB_DIR). Default false: the XML is only returned. Nothing is written when the XML is not valid against the XSD unless allowInvalid is true. Nothing is written either when only the schemas of another S1000D issue are present, so that the XML could not be validated (writeSkipped.reason \"schema-issue-mismatch\"; allowInvalid does not change this).",
+                "description": "Write the result into the CSDB (the first folder of S1000D_CSDB_DIR / \"csdbDirs\" in the config file). Default false: the XML is only returned. Nothing is written when the XML is not valid against the XSD unless allowInvalid is true. Nothing is written either when only the schemas of another S1000D issue are present, so that the XML could not be validated (writeSkipped.reason \"schema-issue-mismatch\"; allowInvalid does not change this).",
                 "default": false
               },
               "overwrite": {
@@ -3373,6 +3443,12 @@
               "selections"
             ],
             "additionalProperties": false
+          },
+          "annotations": {
+            "readOnlyHint": false,
+            "destructiveHint": true,
+            "idempotentHint": false,
+            "openWorldHint": false
           }
         },
         {
@@ -3383,7 +3459,7 @@
             "properties": {
               "path": {
                 "type": "string",
-                "description": "File path of the document."
+                "description": "File path of the document: absolute, or relative to an input folder (S1000D_INPUT_DIRS) or the CSDB. It must be inside one of them. A file in an input folder is read but never written back (write: true returns the XML with writeSkipped.reason \"read-only-location\")."
               },
               "xml": {
                 "type": "string",
@@ -3394,7 +3470,8 @@
                 "items": {
                   "type": "string"
                 },
-                "description": "CSDB folders used to resolve references, find BREX and number new objects (default: S1000D_CSDB_DIR / the config file). The FIRST folder is also where write: true writes (it may not exist yet). When given, these folders replace S1000D_CSDB_DIR and the csdbDirs of the config file (they are not added to them); other folders that do not exist are skipped and reported in _notes."
+                "deprecated": true,
+                "description": "REMOVED in 0.21.0 — do not pass. The CSDB is set by the user at startup (S1000D_CSDB_DIR or \"csdbDirs\" in the config file; the first folder is where write: true writes); passing this argument returns the error \"argument-removed\"."
               },
               "edits": {
                 "type": "array",
@@ -3563,7 +3640,7 @@
                         },
                         "estimatedTimeUnit": {
                           "type": "string",
-                          "description": "見積もり時間の単位（値は解釈しない）"
+                          "description": "見積もり時間の���位（値は解釈しない）"
                         },
                         "reqTechInfoCategory": {
                           "type": "string",
@@ -3702,7 +3779,7 @@
               },
               "write": {
                 "type": "boolean",
-                "description": "Write the result into the CSDB (the first folder of csdbDirs / S1000D_CSDB_DIR). Default false: the XML is only returned. Nothing is written when the XML is not valid against the XSD unless allowInvalid is true. Nothing is written either when only the schemas of another S1000D issue are present, so that the XML could not be validated (writeSkipped.reason \"schema-issue-mismatch\"; allowInvalid does not change this).",
+                "description": "Write the result into the CSDB (the first folder of S1000D_CSDB_DIR / \"csdbDirs\" in the config file). Default false: the XML is only returned. Nothing is written when the XML is not valid against the XSD unless allowInvalid is true. Nothing is written either when only the schemas of another S1000D issue are present, so that the XML could not be validated (writeSkipped.reason \"schema-issue-mismatch\"; allowInvalid does not change this).",
                 "default": false
               },
               "overwrite": {
@@ -4570,6 +4647,12 @@
                 "additionalProperties": false
               }
             }
+          },
+          "annotations": {
+            "readOnlyHint": false,
+            "destructiveHint": true,
+            "idempotentHint": false,
+            "openWorldHint": false
           }
         },
         {
@@ -4580,7 +4663,7 @@
             "properties": {
               "path": {
                 "type": "string",
-                "description": "File path of the document."
+                "description": "File path of the document: absolute, or relative to an input folder (S1000D_INPUT_DIRS) or the CSDB. It must be inside one of them. A file in an input folder is read but never written back (write: true returns the XML with writeSkipped.reason \"read-only-location\")."
               },
               "xml": {
                 "type": "string",
@@ -4591,7 +4674,8 @@
                 "items": {
                   "type": "string"
                 },
-                "description": "CSDB folders used to resolve references, find BREX and number new objects (default: S1000D_CSDB_DIR / the config file). The FIRST folder is also where write: true writes (it may not exist yet). When given, these folders replace S1000D_CSDB_DIR and the csdbDirs of the config file (they are not added to them); other folders that do not exist are skipped and reported in _notes."
+                "deprecated": true,
+                "description": "REMOVED in 0.21.0 — do not pass. The CSDB is set by the user at startup (S1000D_CSDB_DIR or \"csdbDirs\" in the config file; the first folder is where write: true writes); passing this argument returns the error \"argument-removed\"."
               },
               "issueType": {
                 "type": "string",
@@ -4664,7 +4748,7 @@
               },
               "write": {
                 "type": "boolean",
-                "description": "Write the result into the CSDB (the first folder of csdbDirs / S1000D_CSDB_DIR). Default false: the XML is only returned. Nothing is written when the XML is not valid against the XSD unless allowInvalid is true. Nothing is written either when only the schemas of another S1000D issue are present, so that the XML could not be validated (writeSkipped.reason \"schema-issue-mismatch\"; allowInvalid does not change this).",
+                "description": "Write the result into the CSDB (the first folder of S1000D_CSDB_DIR / \"csdbDirs\" in the config file). Default false: the XML is only returned. Nothing is written when the XML is not valid against the XSD unless allowInvalid is true. Nothing is written either when only the schemas of another S1000D issue are present, so that the XML could not be validated (writeSkipped.reason \"schema-issue-mismatch\"; allowInvalid does not change this).",
                 "default": false
               },
               "overwrite": {
@@ -4693,6 +4777,12 @@
               "issueType"
             ],
             "additionalProperties": false
+          },
+          "annotations": {
+            "readOnlyHint": false,
+            "destructiveHint": true,
+            "idempotentHint": false,
+            "openWorldHint": false
           }
         },
         {
@@ -4703,7 +4793,7 @@
             "properties": {
               "path": {
                 "type": "string",
-                "description": "File path of the document."
+                "description": "File path of the document: absolute, or relative to an input folder (S1000D_INPUT_DIRS) or the CSDB. It must be inside one of them. A file in an input folder is read but never written back (write: true returns the XML with writeSkipped.reason \"read-only-location\")."
               },
               "xml": {
                 "type": "string",
@@ -4714,7 +4804,8 @@
                 "items": {
                   "type": "string"
                 },
-                "description": "CSDB folders used to resolve references, find BREX and number new objects (default: S1000D_CSDB_DIR / the config file). The FIRST folder is also where write: true writes (it may not exist yet). When given, these folders replace S1000D_CSDB_DIR and the csdbDirs of the config file (they are not added to them); other folders that do not exist are skipped and reported in _notes."
+                "deprecated": true,
+                "description": "REMOVED in 0.21.0 — do not pass. The CSDB is set by the user at startup (S1000D_CSDB_DIR or \"csdbDirs\" in the config file; the first folder is where write: true writes); passing this argument returns the error \"argument-removed\"."
               },
               "reason": {
                 "type": "object",
@@ -4770,7 +4861,7 @@
               },
               "write": {
                 "type": "boolean",
-                "description": "Write the result into the CSDB (the first folder of csdbDirs / S1000D_CSDB_DIR). Default false: the XML is only returned. Nothing is written when the XML is not valid against the XSD unless allowInvalid is true. Nothing is written either when only the schemas of another S1000D issue are present, so that the XML could not be validated (writeSkipped.reason \"schema-issue-mismatch\"; allowInvalid does not change this).",
+                "description": "Write the result into the CSDB (the first folder of S1000D_CSDB_DIR / \"csdbDirs\" in the config file). Default false: the XML is only returned. Nothing is written when the XML is not valid against the XSD unless allowInvalid is true. Nothing is written either when only the schemas of another S1000D issue are present, so that the XML could not be validated (writeSkipped.reason \"schema-issue-mismatch\"; allowInvalid does not change this).",
                 "default": false
               },
               "overwrite": {
@@ -4799,6 +4890,12 @@
               "reason"
             ],
             "additionalProperties": false
+          },
+          "annotations": {
+            "readOnlyHint": false,
+            "destructiveHint": true,
+            "idempotentHint": false,
+            "openWorldHint": false
           }
         },
         {
@@ -4809,7 +4906,7 @@
             "properties": {
               "path": {
                 "type": "string",
-                "description": "File path of the document."
+                "description": "File path of the document: absolute, or relative to an input folder (S1000D_INPUT_DIRS) or the CSDB. It must be inside one of them. A file in an input folder is read but never written back (write: true returns the XML with writeSkipped.reason \"read-only-location\")."
               },
               "xml": {
                 "type": "string",
@@ -4820,7 +4917,8 @@
                 "items": {
                   "type": "string"
                 },
-                "description": "CSDB folders used to resolve references, find BREX and number new objects (default: S1000D_CSDB_DIR / the config file). The FIRST folder is also where write: true writes (it may not exist yet). When given, these folders replace S1000D_CSDB_DIR and the csdbDirs of the config file (they are not added to them); other folders that do not exist are skipped and reported in _notes."
+                "deprecated": true,
+                "description": "REMOVED in 0.21.0 — do not pass. The CSDB is set by the user at startup (S1000D_CSDB_DIR or \"csdbDirs\" in the config file; the first folder is where write: true writes); passing this argument returns the error \"argument-removed\"."
               },
               "issueDate": {
                 "type": "string",
@@ -4894,7 +4992,7 @@
               },
               "write": {
                 "type": "boolean",
-                "description": "Write the result into the CSDB (the first folder of csdbDirs / S1000D_CSDB_DIR). Default false: the XML is only returned. Nothing is written when the XML is not valid against the XSD unless allowInvalid is true. Nothing is written either when only the schemas of another S1000D issue are present, so that the XML could not be validated (writeSkipped.reason \"schema-issue-mismatch\"; allowInvalid does not change this).",
+                "description": "Write the result into the CSDB (the first folder of S1000D_CSDB_DIR / \"csdbDirs\" in the config file). Default false: the XML is only returned. Nothing is written when the XML is not valid against the XSD unless allowInvalid is true. Nothing is written either when only the schemas of another S1000D issue are present, so that the XML could not be validated (writeSkipped.reason \"schema-issue-mismatch\"; allowInvalid does not change this).",
                 "default": false
               },
               "overwrite": {
@@ -4919,6 +5017,12 @@
               "qualityAssurance"
             ],
             "additionalProperties": false
+          },
+          "annotations": {
+            "readOnlyHint": false,
+            "destructiveHint": true,
+            "idempotentHint": false,
+            "openWorldHint": false
           }
         },
         {
@@ -5291,11 +5395,12 @@
                 "items": {
                   "type": "string"
                 },
-                "description": "CSDB folders used to resolve references, find BREX and number new objects (default: S1000D_CSDB_DIR / the config file). The FIRST folder is also where write: true writes (it may not exist yet). When given, these folders replace S1000D_CSDB_DIR and the csdbDirs of the config file (they are not added to them); other folders that do not exist are skipped and reported in _notes."
+                "deprecated": true,
+                "description": "REMOVED in 0.21.0 — do not pass. The CSDB is set by the user at startup (S1000D_CSDB_DIR or \"csdbDirs\" in the config file; the first folder is where write: true writes); passing this argument returns the error \"argument-removed\"."
               },
               "write": {
                 "type": "boolean",
-                "description": "Write the result into the CSDB (the first folder of csdbDirs / S1000D_CSDB_DIR). Default false: the XML is only returned. Nothing is written when the XML is not valid against the XSD unless allowInvalid is true. Nothing is written either when only the schemas of another S1000D issue are present, so that the XML could not be validated (writeSkipped.reason \"schema-issue-mismatch\"; allowInvalid does not change this).",
+                "description": "Write the result into the CSDB (the first folder of S1000D_CSDB_DIR / \"csdbDirs\" in the config file). Default false: the XML is only returned. Nothing is written when the XML is not valid against the XSD unless allowInvalid is true. Nothing is written either when only the schemas of another S1000D issue are present, so that the XML could not be validated (writeSkipped.reason \"schema-issue-mismatch\"; allowInvalid does not change this).",
                 "default": false
               },
               "overwrite": {
@@ -6167,6 +6272,12 @@
                 "additionalProperties": false
               }
             }
+          },
+          "annotations": {
+            "readOnlyHint": false,
+            "destructiveHint": true,
+            "idempotentHint": false,
+            "openWorldHint": false
           }
         },
         {
@@ -6177,7 +6288,7 @@
             "properties": {
               "path": {
                 "type": "string",
-                "description": "File path of the document."
+                "description": "File path of the document: absolute, or relative to an input folder (S1000D_INPUT_DIRS) or the CSDB. It must be inside one of them. A file in an input folder is read but never written back (write: true returns the XML with writeSkipped.reason \"read-only-location\")."
               },
               "xml": {
                 "type": "string",
@@ -6205,6 +6316,10 @@
               }
             },
             "additionalProperties": false
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
           }
         },
         {
@@ -6215,7 +6330,7 @@
             "properties": {
               "path": {
                 "type": "string",
-                "description": "File path of the document."
+                "description": "File path of the document: absolute, or relative to an input folder (S1000D_INPUT_DIRS) or the CSDB. It must be inside one of them. A file in an input folder is read but never written back (write: true returns the XML with writeSkipped.reason \"read-only-location\")."
               },
               "xml": {
                 "type": "string",
@@ -6226,7 +6341,8 @@
                 "items": {
                   "type": "string"
                 },
-                "description": "CSDB folders used to resolve references, find BREX and number new objects (default: S1000D_CSDB_DIR / the config file). The FIRST folder is also where write: true writes (it may not exist yet). When given, these folders replace S1000D_CSDB_DIR and the csdbDirs of the config file (they are not added to them); other folders that do not exist are skipped and reported in _notes."
+                "deprecated": true,
+                "description": "REMOVED in 0.21.0 — do not pass. The CSDB is set by the user at startup (S1000D_CSDB_DIR or \"csdbDirs\" in the config file; the first folder is where write: true writes); passing this argument returns the error \"argument-removed\"."
               },
               "skeletonHash": {
                 "type": "string",
@@ -6294,7 +6410,7 @@
               },
               "write": {
                 "type": "boolean",
-                "description": "Write the result into the CSDB (the first folder of csdbDirs / S1000D_CSDB_DIR). Default false: the XML is only returned. Nothing is written when the XML is not valid against the XSD unless allowInvalid is true. Nothing is written either when only the schemas of another S1000D issue are present, so that the XML could not be validated (writeSkipped.reason \"schema-issue-mismatch\"; allowInvalid does not change this).",
+                "description": "Write the result into the CSDB (the first folder of S1000D_CSDB_DIR / \"csdbDirs\" in the config file). Default false: the XML is only returned. Nothing is written when the XML is not valid against the XSD unless allowInvalid is true. Nothing is written either when only the schemas of another S1000D issue are present, so that the XML could not be validated (writeSkipped.reason \"schema-issue-mismatch\"; allowInvalid does not change this).",
                 "default": false
               },
               "overwrite": {
@@ -7161,6 +7277,12 @@
                 "additionalProperties": false
               }
             }
+          },
+          "annotations": {
+            "readOnlyHint": false,
+            "destructiveHint": true,
+            "idempotentHint": false,
+            "openWorldHint": false
           }
         }
       ]

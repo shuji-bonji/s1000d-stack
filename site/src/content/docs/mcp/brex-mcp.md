@@ -43,7 +43,7 @@ These points are also written in the MCP `instructions` (the description placed 
 | `S1000D_CSDB_DIR` | The folder that holds the project's data modules. Several folders can be given, separated by `:` (`;` on Windows) |
 | `S1000D_DEFAULT_ISSUE` | The S1000D issue of the default BREX that is used when `brex` is omitted, written like `4.2`. The argument `issue` takes priority. When neither is given, Issue 7 is used (from 0.10.0) |
 
-Folders can also be given with the tool argument `csdbDirs`. When the argument is given, only those folders are used; `S1000D_CSDB_DIR` and `csdbDirs` in the config file are not used (they are not added together). The default BREX is still looked up under `S1000D_SPEC_DIR`. Folders that do not exist are skipped and listed in `_notes` of the response. A BREX can be given as a file path, as a DMC (the `DMC-` prefix is optional), or omitted (the default BREX).
+The CSDB is set only at startup: the tool argument `csdbDirs` was removed in 0.15.0 (passing it returns `argument-removed`). The default BREX is looked up under `S1000D_SPEC_DIR`. Folders that do not exist are skipped and listed in `_notes` of the response. A BREX can be given as a file path, as a DMC (the `DMC-` prefix is optional), or omitted (the default BREX).
 
 A mistake that the caller can fix by changing an argument is returned not as a tool failure (`isError`) but as `error: { code, path, detail }`, the same shape as the other S1000D Stack servers. `code` is one of `file-not-found` (no such file), `not-found` (the BREX given by DMC, or the default BREX, was not found) and `input-error` (an argument is malformed or missing), and `path` names the argument to fix (`/brex`, `/path` and so on).
 
@@ -62,7 +62,7 @@ A mistake that the caller can fix by changing an argument is returned not as a t
 }
 ```
 
-When the environment variables are not set, the server reads `specDir` and `csdbDirs` from the config file `~/.config/s1000d-stack/config.json` (under `XDG_CONFIG_HOME` if it is set; `S1000D_CONFIG` changes the location). Use it when environment variables do not reach the server, as when it is installed as a plugin in Claude Desktop. See [Getting started](/s1000d-stack/guide/getting-started/) for the format. To limit the folders that paths given as tool arguments may point to, write `allowedDirs` in the same file or set `S1000D_ALLOWED_DIRS`; paths outside them are refused with `outside-allowed-dirs` (not limited when unset).
+When the environment variables are not set, the server reads `specDir` and `csdbDirs` from the config file `~/.config/s1000d-stack/config.json` (under `XDG_CONFIG_HOME` if it is set; `S1000D_CONFIG` changes the location). Use it when environment variables do not reach the server, as when it is installed as a plugin in Claude Desktop. See [Getting started](/s1000d-stack/guide/getting-started/) for the format. To let tools read files kept outside the CSDB, set the input folders (`inputDirs` in the same file, or `S1000D_INPUT_DIRS`; read only). Path arguments must be inside the CSDB or an input folder (`outside-locations`), and when neither is set they are refused (`locations-not-set`). See [Getting started](/s1000d-stack/guide/getting-started/).
 
 The default is stdio. With `--http` the server starts over Streamable HTTP (default `http://127.0.0.1:3000/mcp`; change it with `--host` / `--port` / `--path`), so a CSDB product's server or a web application can call it over HTTP. When bound to a loopback address, `Host` and `Origin` are limited to localhost names. On any other address the server does not start unless the environment variable `S1000D_HTTP_TOKEN` (16 characters or more) is set, and requests without `Authorization: Bearer <token>` get 401 (`/healthz` needs no token). With the token set, loopback requests need it too. Authorization per user and multi-tenancy are not part of the server (the boundary in the [embedding design](https://github.com/shuji-bonji/s1000d-stack/blob/main/docs/design/agent-platform.md)).
 
@@ -70,7 +70,7 @@ The default is stdio. With `--http` the server starts over Streamable HTTP (defa
 
 ```mermaid
 flowchart TB
-  A["1. Read the brexDmRef of the target DM"] --> B["2. Find the BREX<br/>csdbDirs → S1000D_CSDB_DIR → S1000D_SPEC_DIR"]
+  A["1. Read the brexDmRef of the target DM"] --> B["2. Find the BREX<br/>S1000D_CSDB_DIR → S1000D_SPEC_DIR"]
   B --> C["3. Follow the chain<br/>project → organisation → default BREX (ends at the self-reference)"]
   C --> D["4. Select the contextRules that match the target DM's schema<br/>common + that schema"]
   D --> E["5. Evaluate each objectPath per layer and decide"]
@@ -79,7 +79,7 @@ flowchart TB
 
 There are 3 key points for reading the result.
 
-- **A result whose `unresolvedBrex` is not empty is incomplete.** A BREX partway along the chain was not found, so that layer was not checked. Check `S1000D_SPEC_DIR` or `csdbDirs`.
+- **A result whose `unresolvedBrex` is not empty is incomplete.** A BREX partway along the chain was not found, so that layer was not checked. Check `S1000D_SPEC_DIR` or the CSDB setting (`S1000D_CSDB_DIR` / `csdbDirs` in the config file).
 - **`skipped`** lists the rules whose XPath could not be evaluated. If it is not empty, the cause is either the way that BREX is written or a problem on the engine side.
 - **`manualChecks`** are the `nonContextRules`. A machine cannot decide them, so a person reads and confirms them.
 

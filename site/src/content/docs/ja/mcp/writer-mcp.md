@@ -91,7 +91,7 @@ XSD・BREX・参照の各工程の状態です。形と意味は [s1000d-verify-
 
 ### 書き込みの規則
 
-- `write: true` を渡したときだけ、`csdbDirs` の最初のフォルダー（無ければ `S1000D_CSDB_DIR` の最初）に `DMC-….XML` を書きます。書き先が無ければ書かず、理由（`no-csdb-dir`）を `writeSkipped` に返します。
+- `write: true` を渡したときだけ、CSDB の最初のフォルダー（`S1000D_CSDB_DIR`、または設定ファイルの `csdbDirs`）に `DMC-….XML` を書きます。書き先が無ければ書かず、理由（`no-csdb-dir`）を `writeSkipped` に返します。
 - 同じ名前のファイルがあるときは上書きしません（`write-conflict`）。`overwrite: true` を渡すと上書きします。
 - XSD に違反する XML は書きません（`schema-invalid`）。`allowInvalid: true` を渡すと書きます。XSD が見つからない `schema-not-found` は違反ではなく、未検証として書きます。
 - ただし、文書の版と違う版の XSD しか無いときは書きません（`schema-issue-mismatch`）。たとえば、Issue 7 の配布物だけを置いて、Issue 4.2 の文書を組み立てたり編集したりしたときです。`verification.schema.missingIssue` が足りない版を返し、`_notes` に、配布物を入手して `S1000D_SPEC_DIR` の下に置くまでの操作を書きます（[s1000d-verify-mcp の説明](/s1000d-stack/ja/mcp/verify-mcp/)）。`allowInvalid: true` でも書きません。XML は応答に返ります。
@@ -307,7 +307,7 @@ flowchart LR
 }
 ```
 
-ツールの引数 `csdbDirs` でフォルダーを指定することもできます（先頭が書き込み先）。渡したときは、そのフォルダーだけを使い、`S1000D_CSDB_DIR` と設定ファイルの `csdbDirs` は使いません（足し合わせません）。存在しないフォルダーは使わず、応答の `_notes` に書きます（先頭のフォルダーはまだ無くてもよく、`write: true` のときに作ります）。環境変数が無いときは、設定ファイル `~/.config/s1000d-stack/config.json`（`XDG_CONFIG_HOME` があればその下、`S1000D_CONFIG` で場所を変更可）の `specDir` と `csdbDirs` を読みます。書き方は[導入手順](/s1000d-stack/ja/guide/getting-started/)にあります。ツールの引数で渡すパスを特定のフォルダーの中に限るには、同じファイルの `allowedDirs` か環境変数 `S1000D_ALLOWED_DIRS` に書きます。外のパスは `outside-allowed-dirs` で断ります（書かないときは制限しません）。
+CSDB は起動時の設定だけで決まります（先頭が書き込み先）。ツールの引数 `csdbDirs` は 0.21.0 で廃止しました（渡すと `argument-removed`）。入力の置き場所にある `path` は読みますが書き戻しません（`writeSkipped.reason` が `read-only-location` になり、XML を返します）。存在しないフォルダーは使わず、応答の `_notes` に書きます（先頭のフォルダーはまだ無くてもよく、`write: true` のときに作ります）。環境変数が無いときは、設定ファイル `~/.config/s1000d-stack/config.json`（`XDG_CONFIG_HOME` があればその下、`S1000D_CONFIG` で場所を変更可）の `specDir` と `csdbDirs` を読みます。書き方は[導入手順](/s1000d-stack/ja/guide/getting-started/)にあります。CSDB の外のファイルをツールに読ませるには、入力の置き場所（同じファイルの `inputDirs` か `S1000D_INPUT_DIRS`。読むだけ）を設定します。パスの引数は CSDB か入力の置き場所の中に限り（外は `outside-locations`）、どちらも設定していなければ断ります（`locations-not-set`）。[はじめに](/s1000d-stack/ja/guide/getting-started/)を見てください。
 
 ### 新しく作るときの S1000D の版
 

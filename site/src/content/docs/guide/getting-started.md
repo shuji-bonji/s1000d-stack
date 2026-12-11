@@ -81,23 +81,31 @@ Claude Desktop does not pass environment variables to servers installed as plugi
 - The location follows `XDG_CONFIG_HOME`, and `S1000D_CONFIG` can point to a different file.
 - The config file is read again on every call, so the server does not need to be restarted after you edit it.
 
-#### Limiting the folders the servers may read and write (`allowedDirs`)
+#### Where the servers read and write (`csdbDirs`, `inputDirs`, `reportDir`)
 
-The tools accept file paths as arguments (the data module to read, the folder to write to, the report to save, and so on). To keep the servers away from files outside your project, list the folders they may use in `allowedDirs` (from reader 0.25.0, writer 0.20.0, verify 0.19.0 and brex 0.14.0). The environment variable `S1000D_ALLOWED_DIRS` (separated by `:`, or `;` on Windows) does the same and takes precedence.
+The servers read and write only in the locations you set here, one per purpose (from reader 0.26.0, writer 0.21.0, verify 0.20.0 and brex 0.15.0). No tool argument names a folder.
 
 ```json
 {
   "specDir": "/path/to/s1000d/issue-7",
   "csdbDirs": ["/path/to/your/csdb"],
-  "allowedDirs": ["/path/to/your/project"]
+  "inputDirs": ["/path/to/your/input"],
+  "reportDir": "/path/to/your/reports"
 }
 ```
 
-- When `allowedDirs` is not written, paths are not limited (the same as before these versions). An empty array is treated the same way.
-- A path given as a tool argument outside these folders is refused with the error code `outside-allowed-dirs`. Symbolic links are resolved before the check.
-- `specDir` and `csdbDirs` written in the config file or in environment variables are not checked. Only the values passed as tool arguments are.
-- Plugins in Claude Desktop do not receive environment variables, so write `allowedDirs` in this file.
+| Location | Config file | Environment variable | Use |
+|---|---|---|---|
+| CSDB | `csdbDirs` | `S1000D_CSDB_DIR` | Read and write. The first folder is where writer writes |
+| Input folders | `inputDirs` | `S1000D_INPUT_DIRS` | Read only. Drafts, manuals, assets and copies of data modules kept outside the CSDB |
+| Report folder | `reportDir` | `S1000D_REPORT_DIR` | Reports of verify `verify_csdb` (`reportFile` is a file name inside it) |
 
+- A path argument (`path`, `manualPath` and so on) is an absolute path, or a path relative to an input folder or the CSDB (for example `dm/DMC-….XML`). A path outside them is refused with `outside-locations`; symbolic links are resolved before the check.
+- When neither the CSDB nor an input folder is set, every call that takes a path is refused with `locations-not-set`, and the servers say so at startup and in their instructions. Calls that pass the document as `xml` still work.
+- writer never writes back into an input folder: a `path` there is returned with `writeSkipped.reason` `read-only-location`.
+- There is no tool that lists the input folders. Tell the LLM the path of the file, or let it use the paths a manual names.
+- `allowedDirs` / `S1000D_ALLOWED_DIRS` of the previous versions are no longer read. Remove them and set the locations above, then restart the client.
+- Plugins in Claude Desktop do not receive environment variables, so write the locations in this file.
 
 ## What to read next
 

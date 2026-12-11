@@ -43,7 +43,7 @@ description: BREX を LLM が読み、データモジュールを BREX に照合
 | `S1000D_CSDB_DIR` | プロジェクトのデータモジュールが置かれたフォルダー。`:`（Windows は `;`）区切りで複数指定できます |
 | `S1000D_DEFAULT_ISSUE` | `brex` を省いたときに使う既定 BREX の S1000D の版。`4.2` のように書きます。引数 `issue` を渡したときは、引数が優先します。どちらも無ければ Issue 7 です（0.10.0 から） |
 
-ツールの引数 `csdbDirs` でフォルダーを指定することもできます。引数で渡したときは、そのフォルダーだけを使い、`S1000D_CSDB_DIR` と設定ファイルの `csdbDirs` は使いません（足し合わせません）。既定 BREX は、これまでどおり `S1000D_SPEC_DIR` から探します。存在しないフォルダーは使わず、応答の `_notes` に書きます。BREX は、ファイルのパス、DMC（`DMC-` 接頭辞は任意）、省略（既定 BREX）のどれでも指定できます。
+CSDB は起動時の設定だけで決まります。ツールの引数 `csdbDirs` は 0.15.0 で廃止しました（渡すと `argument-removed`）。既定 BREX は `S1000D_SPEC_DIR` から探します。存在しないフォルダーは使わず、応答の `_notes` に書きます。BREX は、ファイルのパス、DMC（`DMC-` 接頭辞は任意）、省略（既定 BREX）のどれでも指定できます。
 
 引数を直せば済む誤りは、ツールの失敗（`isError`）ではなく、他の S1000D Stack のサーバーと同じ `error: { code, path, detail }` で返します。`code` は `file-not-found`（ファイルが無い）・`not-found`（DMC で指定した BREX、または既定 BREX が見つからない）・`input-error`（引数の形が違う、必要な引数が無い）のどれかで、`path` は直す引数（`/brex`、`/path` など）です。
 
@@ -62,7 +62,7 @@ description: BREX を LLM が読み、データモジュールを BREX に照合
 }
 ```
 
-環境変数が無いときは、設定ファイル `~/.config/s1000d-stack/config.json`（`XDG_CONFIG_HOME` があればその下、`S1000D_CONFIG` で場所を変更可）の `specDir` と `csdbDirs` を読みます。Claude Desktop に plugin で入れたときのように、環境変数がサーバーに渡らない場合に使います。書き方は[はじめに](/s1000d-stack/ja/guide/getting-started/)にあります。ツールの引数で渡すパスを特定のフォルダーの中に限るには、同じファイルの `allowedDirs` か環境変数 `S1000D_ALLOWED_DIRS` に書きます。外のパスは `outside-allowed-dirs` で断ります（書かないときは制限しません）。
+環境変数が無いときは、設定ファイル `~/.config/s1000d-stack/config.json`（`XDG_CONFIG_HOME` があればその下、`S1000D_CONFIG` で場所を変更可）の `specDir` と `csdbDirs` を読みます。Claude Desktop に plugin で入れたときのように、環境変数がサーバーに渡らない場合に使います。書き方は[はじめに](/s1000d-stack/ja/guide/getting-started/)にあります。CSDB の外のファイルをツールに読ませるには、入力の置き場所（同じファイルの `inputDirs` か `S1000D_INPUT_DIRS`。読むだけ）を設定します。パスの引数は CSDB か入力の置き場所の中に限り（外は `outside-locations`）、どちらも設定していなければ断ります（`locations-not-set`）。[はじめに](/s1000d-stack/ja/guide/getting-started/)を見てください。
 
 既定は stdio です。`--http` を付けると Streamable HTTP（既定 `http://127.0.0.1:3000/mcp`。`--host` / `--port` / `--path` で変更）で起動し、CSDB 製品のサーバーや Web アプリから HTTP で呼べます。loopback に束縛したときは `Host` と `Origin` を localhost 系に限ります。それ以外のアドレスでは、環境変数 `S1000D_HTTP_TOKEN`（16 文字以上）が無いと起動せず、`Authorization: Bearer <トークン>` の無い要求には 401 を返します（`/healthz` はトークン不要）。トークンを設定したときは、loopback でもトークンが要ります。利用者ごとの権限とマルチテナントはサーバーでは持ちません（[CSDB 製品への組み込みの設計](https://github.com/shuji-bonji/s1000d-stack/blob/main/docs/design/agent-platform.md)の境界）。
 
@@ -70,7 +70,7 @@ description: BREX を LLM が読み、データモジュールを BREX に照合
 
 ```mermaid
 flowchart TB
-  A["1. 対象 DM の brexDmRef を読む"] --> B["2. BREX を探す<br/>csdbDirs → S1000D_CSDB_DIR → S1000D_SPEC_DIR"]
+  A["1. 対象 DM の brexDmRef を読む"] --> B["2. BREX を探す<br/>S1000D_CSDB_DIR → S1000D_SPEC_DIR"]
   B --> C["3. 連鎖をたどる<br/>プロジェクト → 組織 → 既定 BREX（自己参照で終端）"]
   C --> D["4. 対象 DM のスキーマに合う contextRules を選ぶ<br/>共通 ＋ 該当スキーマ"]
   D --> E["5. 層ごとに objectPath を評価し判定"]
@@ -79,7 +79,7 @@ flowchart TB
 
 結果の読み方の要点は 3 つです。
 
-- **`unresolvedBrex` が空でない結果は不完全**です。連鎖の途中の BREX が見つからなかったので、その層の照合は行われていません。`S1000D_SPEC_DIR` か `csdbDirs` を確認してください。
+- **`unresolvedBrex` が空でない結果は不完全**です。連鎖の途中の BREX が見つからなかったので、その層の照合は行われていません。`S1000D_SPEC_DIR` か CSDB の設定（`S1000D_CSDB_DIR`・設定ファイルの `csdbDirs`）を確認してください。
 - **`skipped`** は XPath を評価できなかったルールです。空でなければ、その BREX の書き方かエンジン側の問題です。
 - **`manualChecks`** は `nonContextRules` です。機械では判定できないので、人が読んで確かめます。
 

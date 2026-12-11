@@ -21,7 +21,7 @@ npm run test:local       # E2E_TARGET=local（手元の作業コピー）
 npm run typecheck
 ```
 
-Node.js 22 以上が要ります。テストは `os.tmpdir()` の下に CSDB を作って書き込み、終わると消します（残すには `E2E_KEEP_TMP=1`）。利用者の `~/.config/s1000d-stack/config.json` と `S1000D_CSDB_DIR` はサーバーに渡しません（`S1000D_CONFIG` を存在しない場所に向けます）。
+Node.js 22 以上が要ります。テストは `os.tmpdir()` の下に CSDB を作って書き込み、終わると消します（残すには `E2E_KEEP_TMP=1`）。利用者の `~/.config/s1000d-stack/config.json` と `S1000D_CSDB_DIR` はサーバーに渡しません（`S1000D_CONFIG` を存在しない場所に向けます）。CSDB はサーバーの起動時の設定なので（ツールの引数 `csdbDirs` は reader 0.26.0・verify 0.20.0・brex 0.15.0・writer 0.21.0 で廃止）、テストが `call` に `csdbDirs` を渡すと、ハーネスが引数から取り除き、その並びを `S1000D_CSDB_DIR` にして起動したサーバーを呼びます。`S1000D_INPUT_DIRS` は fixtures・一時フォルダー・配布物です。
 
 ### 起動するサーバーの選び方（`E2E_TARGET`）
 

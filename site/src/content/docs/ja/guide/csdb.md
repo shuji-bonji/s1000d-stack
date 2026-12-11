@@ -45,7 +45,7 @@ flowchart LR
 
 ## このスタックでは
 
-- `DMC-….XML` などの名前でファイルが置かれたフォルダーを CSDB と見なします。フォルダーは環境変数 `S1000D_CSDB_DIR` か設定ファイルの `csdbDirs`、またはツールの引数 `csdbDirs` で指定し、複数を並べられます（[導入手順](/s1000d-stack/ja/guide/getting-started/)）
+- `DMC-….XML` などの名前でファイルが置かれたフォルダーを CSDB と見なします。フォルダーは環境変数 `S1000D_CSDB_DIR` か設定ファイルの `csdbDirs` で指定し（ツールの引数では渡しません）、複数を並べられます（[導入手順](/s1000d-stack/ja/guide/getting-started/)）
 - ファイル名の先頭（`DMC-`・`PMC-`・`DML-`・`DDN-`・`IMF-`・`UPF-`・`ICN-`・`COM-`）で種類を見分け、DMC・PMC・ファイル名から引ける索引を作ります。参照の解決と BREX の連鎖の探索はこの索引を使います
 - s1000d-verify-mcp の `verify_csdb` は CSDB 全体を検証し、`reconcile_dml` は DML・DDN と CSDB を突き合わせて、無いもの・版が違うもの・DML に載っていないものを返します
 - s1000d-writer-mcp は、`write: true` のときだけ、指定した CSDB の先頭のフォルダーに書き込みます

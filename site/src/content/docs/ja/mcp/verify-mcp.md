@@ -226,11 +226,11 @@ S1000D の配布物には、XSD を差し替えるパッチがあります。パ
 }
 ```
 
-環境変数が無いときは、設定ファイル `~/.config/s1000d-stack/config.json`（`XDG_CONFIG_HOME` があればその下、`S1000D_CONFIG` で場所を変更可）の `specDir` と `csdbDirs` を読みます。Claude Desktop に plugin で入れたときのように、環境変数がサーバーに渡らない場合に使います。書き方は[はじめに](/s1000d-stack/ja/guide/getting-started/)にあります。ツールの引数で渡すパスを特定のフォルダーの中に限るには、同じファイルの `allowedDirs` か環境変数 `S1000D_ALLOWED_DIRS` に書きます。外のパスは `outside-allowed-dirs` で断ります（書かないときは制限しません）。
+環境変数が無いときは、設定ファイル `~/.config/s1000d-stack/config.json`（`XDG_CONFIG_HOME` があればその下、`S1000D_CONFIG` で場所を変更可）の `specDir` と `csdbDirs` を読みます。Claude Desktop に plugin で入れたときのように、環境変数がサーバーに渡らない場合に使います。書き方は[はじめに](/s1000d-stack/ja/guide/getting-started/)にあります。CSDB の外のファイルをツールに読ませるには、入力の置き場所（同じファイルの `inputDirs` か `S1000D_INPUT_DIRS`。読むだけ）を設定します。パスの引数は CSDB か入力の置き場所の中に限り（外は `outside-locations`）、どちらも設定していなければ断ります（`locations-not-set`）。[はじめに](/s1000d-stack/ja/guide/getting-started/)を見てください。
 
-ツールの引数 `csdbDirs` を渡したときは、そのフォルダーだけを使い、`S1000D_CSDB_DIR` と設定ファイルの `csdbDirs` は使いません（足し合わせません）。存在しないフォルダーは使わず、応答の `_notes` に書きます。
+CSDB は起動時の設定だけで決まります。ツールの引数 `csdbDirs` は廃止しました（reader 0.26.0・verify 0.20.0）。渡すと `argument-removed` を返します。存在しないフォルダーは使わず、応答の `_notes` に書きます。
 
-引数を直せば済む誤りは、ツールの失敗（`isError`）ではなく、s1000d-writer-mcp と同じ `error: { code, path, detail }` で返します。`code` は `file-not-found`（ファイルが無い）・`no-csdb`（CSDB のフォルダーが無い）・`input-error`（引数の形が違う、必要な引数が無い） のどれかで、`path` は直す引数（`/path`、`/csdbDirs` など）です。
+引数を直せば済む誤りは、ツールの失敗（`isError`）ではなく、s1000d-writer-mcp と同じ `error: { code, path, detail }` で返します。`code` は `file-not-found`（ファイルが無い）・`no-csdb`（CSDB のフォルダーが無い）・`input-error`（引数の形が違う、必要な引数が無い） のどれかで、`path` は直す引数（`/path`、`/fromPath` など）です。使えないパスの引数は `locations-not-set`・`outside-locations`・`ambiguous-path` で返します。
 
 既定は stdio です。`--http` を付けると Streamable HTTP（既定 `http://127.0.0.1:3000/mcp`。`--host` / `--port` / `--path` で変更）で起動し、CSDB 製品のサーバーや Web アプリから HTTP で呼べます。loopback に束縛したときは `Host` と `Origin` を localhost 系に限ります。それ以外のアドレスでは、環境変数 `S1000D_HTTP_TOKEN`（16 文字以上）が無いと起動せず、`Authorization: Bearer <トークン>` の無い要求には 401 を返します（`/healthz` はトークン不要）。トークンを設定したときは、loopback でもトークンが要ります。利用者ごとの権限とマルチテナントはサーバーでは持ちません（[CSDB 製品への組み込みの設計](https://github.com/shuji-bonji/s1000d-stack/blob/main/docs/design/agent-platform.md)の境界）。
 

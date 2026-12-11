@@ -4,12 +4,17 @@
  * - E2E_TARGET=npm（既定）: node_modules にある公開版（@shuji-bonji/s1000d-*-mcp）の bin を起動する
  * - E2E_TARGET=local      : 手元の作業コピー（../mcp/<名前>/dist/index.js）を起動する（先に各リポジトリで npm run build）
  *
- * サーバーには S1000D_SPEC_DIR（モードで決まる）と S1000D_CONFIG（存在しない場所）だけを渡す。
- * 利用者の ~/.config/s1000d-stack/config.json や S1000D_CSDB_DIR は読ませない。
+ * サーバーには S1000D_SPEC_DIR（モードで決まる）、S1000D_CONFIG（存在しない場所）、S1000D_INPUT_DIRS
+ * （fixtures・一時フォルダー・配布物。入力の置き場所）を渡す。利用者の ~/.config/s1000d-stack/config.json は読ませない。
+ *
+ * CSDB は起動時の設定だけで決まる（ツール引数の csdbDirs は reader 0.26.0・verify 0.20.0・brex 0.15.0・writer 0.21.0 で
+ * 廃止）。テストの書きやすさのため、call / callOn に csdbDirs を渡すと、引数からは取り除き、その並びを
+ * S1000D_CSDB_DIR にしたサーバーを（初めてのときに）起動して呼ぶ。csdbDirs の無い呼び出しは、CSDB を設定していない
+ * サーバーへ行く。
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { delimiter, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Client } from '@modelcontextprotocol/client';
 import { StdioClientTransport, getDefaultEnvironment } from '@modelcontextprotocol/client/stdio';
@@ -76,7 +81,7 @@ export interface Stack {
   close(): Promise<void>;
 }
 
-async function start(name: ServerName): Promise<RunningServer> {
+async function start(name: ServerName, extraEnv: Record<string, string> = {}): Promise<RunningServer> {
   const entry = serverEntry(name);
   if (!existsSync(entry)) {
     throw new Error(
@@ -91,6 +96,9 @@ async function start(name: ServerName): Promise<RunningServer> {
     S1000D_SPEC_DIR: specDir(),
     // 利用者の ~/.config を読まないよう、存在しない場所に向ける
     S1000D_CONFIG: join(tmpdir(), 's1000d-e2e-no-such-config.json'),
+    // 引数の path で読むファイル（fixtures・テストが作る一時フォルダー・配布物）の置き場所
+    S1000D_INPUT_DIRS: [FIXTURES, tmpdir(), specDir()].join(delimiter),
+    ...extraEnv,
   };
   const transport = new StdioClientTransport({
     command: process.execPath,
@@ -146,18 +154,40 @@ export async function startStack(): Promise<Stack> {
       owner.set(t, s);
     }
   }
+  // csdbDirs ごとに起動したサーバー（キーは「サーバー名 NUL csdbDirs」）
+  const withCsdb = new Map<string, Promise<RunningServer>>();
+  const route = async (
+    name: ServerName,
+    tool: string,
+    args: Record<string, unknown>,
+  ): Promise<CallResult> => {
+    const { csdbDirs, ...rest } = args;
+    if (!Array.isArray(csdbDirs)) return callServer(servers[name], tool, args);
+    const value = (csdbDirs as string[]).join(delimiter);
+    const key = `${name}\0${value}`;
+    let s = withCsdb.get(key);
+    if (!s) {
+      s = start(name, { S1000D_CSDB_DIR: value });
+      withCsdb.set(key, s);
+    }
+    return callServer(await s, tool, rest);
+  };
   return {
     servers,
     async call(tool, args = {}) {
       const s = owner.get(tool);
       if (!s) throw new Error(`どのサーバーにも無いツール: ${tool}`);
-      return callServer(s, tool, args);
+      return route(s.name, tool, args);
     },
     async callOn(server, tool, args = {}) {
-      return callServer(servers[server], tool, args);
+      return route(server, tool, args);
     },
     async close() {
-      await Promise.allSettled(started.map((s) => s.client.close()));
+      const extra = await Promise.allSettled([...withCsdb.values()]);
+      await Promise.allSettled([
+        ...started.map((s) => s.client.close()),
+        ...extra.flatMap((r) => (r.status === 'fulfilled' ? [r.value.client.close()] : [])),
+      ]);
     },
   };
 }

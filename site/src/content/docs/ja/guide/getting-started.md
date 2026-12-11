@@ -81,23 +81,31 @@ Claude Desktop は、plugin で入れたサーバーに環境変数を渡しま�
 - 場所は `XDG_CONFIG_HOME` に従い、`S1000D_CONFIG` で別のファイルを指せます。
 - 設定ファイルは呼び出しのたびに読み直すので、書き換えたあとにサーバーを再起動する必要はありません。
 
-#### 読み書きしてよいフォルダーを限る（`allowedDirs`）
+#### 読み書きする場所（`csdbDirs`・`inputDirs`・`reportDir`）
 
-ツールは、読むデータモジュール・書き込み先のフォルダー・保存する報告など、ファイルのパスを引数で受け取ります。プロジェクトの外のファイルに触れないようにするには、使ってよいフォルダーを `allowedDirs` に書いてください（reader 0.25.0・writer 0.20.0・verify 0.19.0・brex 0.14.0 以降）。環境変数 `S1000D_ALLOWED_DIRS`（`:` 区切り、Windows では `;` 区切り）でも指定でき、こちらが優先します。
+サーバーは、ここで決めた場所だけを、目的ごとに読み書きします（reader 0.26.0・writer 0.21.0・verify 0.20.0・brex 0.15.0 以降）。フォルダーを渡すツールの引数はありません。
 
 ```json
 {
   "specDir": "/path/to/s1000d/issue-7",
   "csdbDirs": ["/path/to/your/csdb"],
-  "allowedDirs": ["/path/to/your/project"]
+  "inputDirs": ["/path/to/your/input"],
+  "reportDir": "/path/to/your/reports"
 }
 ```
 
-- `allowedDirs` を書かないときは、パスを制限しません（これまでの版と同じ動きです）。空の配列も同じ扱いです。
-- ツールの引数で渡したパスがこのフォルダーの外にあると、誤りのコード `outside-allowed-dirs` で断ります。シンボリックリンクは解いてから確かめます。
-- 設定ファイルや環境変数に書いた `specDir`・`csdbDirs` は確かめません。確かめるのは、ツールの引数として渡された値だけです。
-- Claude Desktop の plugin には環境変数が渡らないので、`allowedDirs` はこのファイルに書いてください。
+| 場所 | 設定ファイル | 環境変数 | 使い道 |
+|---|---|---|---|
+| CSDB | `csdbDirs` | `S1000D_CSDB_DIR` | 読み書き。1 件目が writer の書き込み先 |
+| 入力の置き場所 | `inputDirs` | `S1000D_INPUT_DIRS` | 読むだけ。CSDB の外に置いた下書き・マニュアル・素材・DM の写しなど |
+| レポートの出力先 | `reportDir` | `S1000D_REPORT_DIR` | verify の `verify_csdb` のレポート（`reportFile` はこの中のファイル名） |
 
+- パスの引数（`path`・`manualPath` など）は、絶対パスか、入力の置き場所・CSDB を基準にした相対パス（例 `dm/DMC-….XML`）で渡します。その外は `outside-locations` で断ります。シンボリックリンクは解いてから確かめます。
+- CSDB も入力の置き場所も設定していないときは、パスを伴う呼び出しをすべて `locations-not-set` で断り、起動時と instructions で知らせます。`xml` で渡す呼び出しは動きます。
+- writer は入力の置き場所へ書き戻しません。そこにある `path` は、`writeSkipped.reason` を `read-only-location` にして返します。
+- 入力の置き場所の中を一覧するツールはありません。ファイルのパスを LLM に伝えるか、マニュアルに書かれたパスを使わせてください。
+- 以前の版の `allowedDirs` / `S1000D_ALLOWED_DIRS` は読みません。消して上の場所を設定し、クライアントを起動し直してください。
+- Claude Desktop の plugin には環境変数が渡らないので、場所はこのファイルに書いてください。
 
 ## 次に読むもの
 

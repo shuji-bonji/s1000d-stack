@@ -45,7 +45,7 @@ The specification calls a tool that supports defining, creating, managing and de
 
 ## In this stack
 
-- A folder in which files are placed under names such as `DMC-….XML` is treated as the CSDB. The folders are given with the environment variable `S1000D_CSDB_DIR`, `csdbDirs` in the config file, or the `csdbDirs` argument of a tool, and several can be listed (see [Getting started](/s1000d-stack/guide/getting-started/))
+- A folder in which files are placed under names such as `DMC-….XML` is treated as the CSDB. The folders are given with the environment variable `S1000D_CSDB_DIR` or `csdbDirs` in the config file (not by a tool argument), and several can be listed (see [Getting started](/s1000d-stack/guide/getting-started/))
 - The kind of each object is identified by the file name prefix (`DMC-`, `PMC-`, `DML-`, `DDN-`, `IMF-`, `UPF-`, `ICN-`, `COM-`), and an index that can be looked up by DMC, PMC and file name is built. Reference resolution and the search along the BREX chain use this index
 - `verify_csdb` in s1000d-verify-mcp validates the whole CSDB, and `reconcile_dml` compares a DML or DDN with the CSDB and returns what is missing, what has a different issue, and what is not listed in the DML
 - s1000d-writer-mcp writes only with `write: true`, and writes into the first folder of the given CSDB
