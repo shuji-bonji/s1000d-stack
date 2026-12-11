@@ -307,7 +307,7 @@ flowchart LR
 }
 ```
 
-ツールの引数 `csdbDirs` でフォルダーを指定することもできます（先頭が書き込み先）。渡したときは、そのフォルダーだけを使い、`S1000D_CSDB_DIR` と設定ファイルの `csdbDirs` は使いません（足し合わせません）。存在しないフォルダーは使わず、応答の `_notes` に書きます（先頭のフォルダーはまだ無くてもよく、`write: true` のときに作ります）。環境変数が無いときは、設定ファイル `~/.config/s1000d-stack/config.json`（`XDG_CONFIG_HOME` があればその下、`S1000D_CONFIG` で場所を変更可）の `specDir` と `csdbDirs` を読みます。書き方は[導入手順](/s1000d-stack/ja/guide/getting-started/)にあります。
+ツールの引数 `csdbDirs` でフォルダーを指定することもできます（先頭が書き込み先）。渡したときは、そのフォルダーだけを使い、`S1000D_CSDB_DIR` と設定ファイルの `csdbDirs` は使いません（足し合わせません）。存在しないフォルダーは使わず、応答の `_notes` に書きます（先頭のフォルダーはまだ無くてもよく、`write: true` のときに作ります）。環境変数が無いときは、設定ファイル `~/.config/s1000d-stack/config.json`（`XDG_CONFIG_HOME` があればその下、`S1000D_CONFIG` で場所を変更可）の `specDir` と `csdbDirs` を読みます。書き方は[導入手順](/s1000d-stack/ja/guide/getting-started/)にあります。ツールの引数で渡すパスを特定のフォルダーの中に限るには、同じファイルの `allowedDirs` か環境変数 `S1000D_ALLOWED_DIRS` に書きます。外のパスは `outside-allowed-dirs` で断ります（書かないときは制限しません）。
 
 ### 新しく作るときの S1000D の版
 
@@ -340,7 +340,7 @@ flowchart LR
 この設定は、新しく作るときだけに使います。既にあるデータモジュールの検証・編集・改版・発行は、その文書自身の版で行います。CSDB には版の違うオブジェクトが同居でき、設定の版と違う版の文書も、断らずに扱います。既にある文書を別の版に書き換える操作はありません。
 :::
 
-既定は stdio です。`--http` を付けると Streamable HTTP（既定 `http://127.0.0.1:3000/mcp`。`--host` / `--port` / `--path` で変更）で起動し、CSDB 製品のサーバーや Web アプリから HTTP で呼べます。loopback に束縛したときは `Host` と `Origin` を localhost 系に限り、それ以外のアドレスでは検査しません。このサーバーはファイルを書き込めるので、認証の無い公開は避け、製品側のリバースプロキシや認証の後ろに置いてください。認証・権限・マルチテナントはサーバーでは持ちません（[CSDB 製品に組み込む](/s1000d-stack/ja/use-cases/embedding/)の「製品側に残す責務」）。
+既定は stdio です。`--http` を付けると Streamable HTTP（既定 `http://127.0.0.1:3000/mcp`。`--host` / `--port` / `--path` で変更）で起動し、CSDB 製品のサーバーや Web アプリから HTTP で呼べます。loopback に束縛したときは `Host` と `Origin` を localhost 系に限ります。それ以外のアドレスでは、環境変数 `S1000D_HTTP_TOKEN`（16 文字以上）が無いと起動せず、`Authorization: Bearer <トークン>` の無い要求には 401 を返します（`/healthz` はトークン不要）。トークンを設定したときは、loopback でもトークンが要ります。このサーバーはファイルを書き込めるので、製品側のリバースプロキシや認証の後ろにも置いてください。利用者ごとの権限とマルチテナントはサーバーでは持ちません（[CSDB 製品に組み込む](/s1000d-stack/ja/use-cases/embedding/)の「製品側に残す責務」）。
 
 ## 関連ページ
 

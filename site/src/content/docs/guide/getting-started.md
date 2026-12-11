@@ -81,6 +81,23 @@ Claude Desktop does not pass environment variables to servers installed as plugi
 - The location follows `XDG_CONFIG_HOME`, and `S1000D_CONFIG` can point to a different file.
 - The config file is read again on every call, so the server does not need to be restarted after you edit it.
 
+#### Limiting the folders the servers may read and write (`allowedDirs`)
+
+The tools accept file paths as arguments (the data module to read, the folder to write to, the report to save, and so on). To keep the servers away from files outside your project, list the folders they may use in `allowedDirs` (from reader 0.25.0, writer 0.20.0, verify 0.19.0 and brex 0.14.0). The environment variable `S1000D_ALLOWED_DIRS` (separated by `:`, or `;` on Windows) does the same and takes precedence.
+
+```json
+{
+  "specDir": "/path/to/s1000d/issue-7",
+  "csdbDirs": ["/path/to/your/csdb"],
+  "allowedDirs": ["/path/to/your/project"]
+}
+```
+
+- When `allowedDirs` is not written, paths are not limited (the same as before these versions). An empty array is treated the same way.
+- A path given as a tool argument outside these folders is refused with the error code `outside-allowed-dirs`. Symbolic links are resolved before the check.
+- `specDir` and `csdbDirs` written in the config file or in environment variables are not checked. Only the values passed as tool arguments are.
+- Plugins in Claude Desktop do not receive environment variables, so write `allowedDirs` in this file.
+
 
 ## What to read next
 

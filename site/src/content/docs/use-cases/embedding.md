@@ -31,15 +31,15 @@ flowchart LR
 | Part | Description |
 | --- | --- |
 | `CsdbSource` | By default `s1000d-core` treats `DMC-….XML` files inside a folder as the CSDB, but a product's CSDB is a database or an API. Listing the CSDB objects (`list()`) and fetching their content (`readText()`) are gathered in the `CsdbSource` interface, so the product can plug in its own implementation. The interface is synchronous; a store that can only be read asynchronously is loaded first and passed to `MemoryCsdbSource` |
-| HTTP transport | The four MCP servers start over Streamable HTTP with `--http` (default `http://127.0.0.1:3000/mcp`), so a product's server or a web application can call them over HTTP. When bound to an address other than loopback they do not check `Host` and `Origin`, so they go behind the product's reverse proxy or authentication |
-| Config file | The locations of the distribution (XSD, default BREX) and the CSDB are given by the environment variables `S1000D_SPEC_DIR` / `S1000D_CSDB_DIR` or by the config file `~/.config/s1000d-stack/config.json`. A product vendor already holds the distribution, so this arrangement can be used as is |
+| HTTP transport | The four MCP servers start over Streamable HTTP with `--http` (default `http://127.0.0.1:3000/mcp`), so a product's server or a web application can call them over HTTP. When bound to an address other than loopback they require a Bearer token given by `S1000D_HTTP_TOKEN` and do not start without it. User authentication and authorization stay with the product, so the servers still go behind the product's reverse proxy |
+| Config file | The locations of the distribution (XSD, default BREX) and the CSDB are given by the environment variables `S1000D_SPEC_DIR` / `S1000D_CSDB_DIR` or by the config file `~/.config/s1000d-stack/config.json`. `S1000D_ALLOWED_DIRS` / `allowedDirs` limit the folders that paths in tool arguments may point to. A product vendor already holds the distribution, so this arrangement can be used as is |
 | Verification status | The responses of verify, reader and writer carry `verification` (the state of the XSD, BREX and reference steps). The product can store it as an audit record |
 | Writing | The writer writes to the CSDB only with `write: true`. When you do not need the server to write, omit `write` and the product can write the returned XML into its own store |
 | Security classification | reader-mcp responses start with `securityClassification` (the data module's value and the number of body elements per value). The values are not interpreted, so handling follows the product's rules |
 
 ## What stays with the product
 
-- **Authentication, authorization and multi-tenancy** are not included. When exposed over HTTP, the servers go behind the product's authentication.
+- **User authentication, authorization and multi-tenancy** are not included. The servers only check one shared Bearer token (`S1000D_HTTP_TOKEN`). When exposed over HTTP, the servers go behind the product's authentication.
 - **Assembling the agent** is the product's job. This stack provides core, MCP servers and Skills (procedures); the division of roles between Author / Reviewer / Translator / Project Manager, and the screens, are left to the product's design.
 - **The specification, XSD and default BREX are not bundled.** The ones the user (the product vendor) obtained are used.
 - **Conformance is not decided.** The stack reports that the XSD and the machine-checkable BREX rules found nothing; conformance to S1000D is judged by a person.

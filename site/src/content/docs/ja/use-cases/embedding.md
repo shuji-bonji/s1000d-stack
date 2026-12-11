@@ -31,15 +31,15 @@ flowchart LR
 | 部品 | 内容 |
 | --- | --- |
 | `CsdbSource` | `s1000d-core` は既定で「フォルダーの中の `DMC-….XML`」を CSDB と見なしますが、製品の CSDB はデータベースや API です。CSDB オブジェクトの一覧（`list()`）と中身の取得（`readText()`）を `CsdbSource` インターフェースに集めてあり、製品側が自分の実装を差し込めます。インターフェースは同期で、非同期にしか読めない置き場所は先に読み込んで `MemoryCsdbSource` に渡します |
-| HTTP transport | 4 つの MCP サーバーは `--http` で Streamable HTTP として起動でき（既定 `http://127.0.0.1:3000/mcp`）、製品のサーバーや Web アプリから HTTP で呼べます。loopback 以外のアドレスに束縛したときは `Host` と `Origin` を検査しないので、製品側のリバースプロキシや認証の後ろに置きます |
-| 設定ファイル | 配布物（XSD・既定 BREX）と CSDB の場所は、環境変数 `S1000D_SPEC_DIR` / `S1000D_CSDB_DIR` か、設定ファイル `~/.config/s1000d-stack/config.json` で指定します。製品ベンダーは自社で配布物を持っているので、この方式をそのまま使えます |
+| HTTP transport | 4 つの MCP サーバーは `--http` で Streamable HTTP として起動でき（既定 `http://127.0.0.1:3000/mcp`）、製品のサーバーや Web アプリから HTTP で呼べます。loopback 以外のアドレスに束縛したときは `S1000D_HTTP_TOKEN` の Bearer トークンを必須とし、無ければ起動しません。利用者の認証と権限は製品側が持つので、製品側のリバースプロキシの後ろに置きます |
+| 設定ファイル | 配布物（XSD・既定 BREX）と CSDB の場所は、環境変数 `S1000D_SPEC_DIR` / `S1000D_CSDB_DIR` か、設定ファイル `~/.config/s1000d-stack/config.json` で指定します。ツールの引数のパスを限るフォルダーは `S1000D_ALLOWED_DIRS` / `allowedDirs` で指定します。製品ベンダーは自社で配布物を持っているので、この方式をそのまま使えます |
 | 検証状態 | verify・reader・writer の応答には `verification`（XSD・BREX・参照の各工程の状態）が付きます。製品側はこれを監査の記録として保存できます |
 | 書き込み | writer は `write: true` のときだけ CSDB に書き込みます。書き込む必要が無ければ `write` を省き、返った XML を製品が自分の置き場所に書き込めます |
 | 機密区分 | reader-mcp の応答は先頭に `securityClassification`（データモジュールの値と、本文の要素に付いた値ごとの数）を持ちます。値は解釈しないので、扱いは製品の規則で決めます |
 
 ## 製品側に残す責務
 
-- **認証・権限・マルチテナント**は持ちません。HTTP で公開するときは製品側の認証の後ろに置きます。
+- **利用者の認証・権限・マルチテナント**は持ちません。サーバーが確かめるのは、共通の Bearer トークン（`S1000D_HTTP_TOKEN`）1 つだけです。HTTP で公開するときは製品側の認証の後ろに置きます。
 - **エージェントの組み立て**は製品側が行います。このスタックは core・MCP・Skill（手順）を提供し、Author / Reviewer / Translator / Project Manager の役割分担や画面は製品の設計に任せます。
 - **仕様書・XSD・既定 BREX は同梱しません**。利用者（製品ベンダー）が入手したものを使います。
 - **準拠の判定はしません**。XSD と機械で照合できる BREX ルールに違反が無いことまでを返し、S1000D への準拠は人が判断します。
