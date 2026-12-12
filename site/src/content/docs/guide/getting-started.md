@@ -103,7 +103,7 @@ The servers read and write only in the locations you set here, one per purpose (
 - A path argument (`path`, `manualPath` and so on) is an absolute path, or a path relative to an input folder or the CSDB (for example `dm/DMC-….XML`). A path outside them is refused with `outside-locations`; symbolic links are resolved before the check.
 - When neither the CSDB nor an input folder is set, every call that takes a path is refused with `locations-not-set`, and the servers say so at startup and in their instructions. Calls that pass the document as `xml` still work.
 - writer never writes back into an input folder: a `path` there is returned with `writeSkipped.reason` `read-only-location`.
-- There is no tool that lists the input folders. Tell the LLM the path of the file, or let it use the paths a manual names.
+- `list_inputs` of s1000d-reader-mcp (0.27.0 and later) lists the files in the input folders (hidden names, `node_modules` and symbolic links are left out; depth and count are limited). You can also tell the LLM the path of the file, or let it use the paths a manual names.
 - `allowedDirs` / `S1000D_ALLOWED_DIRS` of the previous versions are no longer read. Remove them and set the locations above, then restart the client.
 - Plugins in Claude Desktop do not receive environment variables, so write the locations in this file.
 

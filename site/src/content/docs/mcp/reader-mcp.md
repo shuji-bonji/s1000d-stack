@@ -3,7 +3,7 @@ title: s1000d-reader-mcp
 description: Configuration and tools of the MCP server that reads data modules as structure rather than XML, evaluates applicability, and returns the result with its verification status.
 ---
 
-`s1000d-reader-mcp` is an MCP server that lets an LLM read data modules and publication modules **as structure**. It returns the heading hierarchy, numbered steps, warnings, cautions and notes, illustrations (ICN), tables and the titles of referenced targets intact, and the server evaluates which product the content applies to ([applicability](/s1000d-stack/guide/applicability/)) and passes on only the result. Every response carries "how far it has been verified" (`verification`). It has 6 tools.
+`s1000d-reader-mcp` is an MCP server that lets an LLM read data modules and publication modules **as structure**. It returns the heading hierarchy, numbered steps, warnings, cautions and notes, illustrations (ICN), tables and the titles of referenced targets intact, and the server evaluates which product the content applies to ([applicability](/s1000d-stack/guide/applicability/)) and passes on only the result. Every response carries "how far it has been verified" (`verification`). It has 7 tools.
 
 [GitHub](https://github.com/shuji-bonji/s1000d-reader-mcp) / [npm](https://www.npmjs.com/package/@shuji-bonji/s1000d-reader-mcp)
 
@@ -17,6 +17,7 @@ description: Configuration and tools of the MCP server that reads data modules a
 | [`resolve_reference`](/s1000d-stack/reference/stack/reader/resolve-reference/) | Resolves a DMC, PMC or ICN to a file in the CSDB. For an ICN it also returns the DOCTYPE declaration of the referencing file (file name and NOTATION) |
 | [`describe_applicability`](/s1000d-stack/reference/stack/reader/describe-applicability/) | Returns the applicability vocabulary: the product attributes of the ACT, the conditions of the CCT, the products of the PCT, the `applic` statements in the document (id and display text), and the attributes to which the PCT assigns no value. Nothing is evaluated here |
 | [`read_icn_metadata`](/s1000d-stack/reference/stack/reader/read-icn-metadata/) | Reads an ICN metadata file (IMF): ICN, issue, title, keywords, security classification, and a list of the items in the status section |
+| [`list_inputs`](/s1000d-stack/reference/stack/reader/list-inputs/) | Lists the files in the input folders (`S1000D_INPUT_DIRS`; read only) with the value to pass as the path. Filters by subfolder, extension and name; depth and count are limited. Hidden names, `node_modules` and symbolic links are left out |
 
 ## Shape of the content
 

@@ -63,18 +63,23 @@ describe('起動', () => {
       reader: [
         'describe_applicability',
         'list_data_modules',
+        'list_inputs',
         'read_data_module',
         'read_icn_metadata',
         'read_publication_module',
         'resolve_reference',
       ],
       writer: [
+        'add_reason_for_update',
         'apply_fixes',
         'apply_segments',
         'build_data_module',
         'convert_manual',
         'create_comment',
+        'edit_data_module',
         'extract_segments',
+        'release_issue',
+        'start_revision',
       ],
     };
     for (const n of SERVER_NAMES) {
@@ -250,6 +255,7 @@ describe('シナリオ 1: 体験型マニュアル → CSDB', () => {
     expect(list.data.objects).toHaveLength(1);
     const row = list.data.objects[0];
     expect(row).toMatchObject({ kind: 'dml', dmlCode: rec.dmlCode, entryCount: rec.entryCount });
-    expect(row.reconciliation).toEqual({ ...rec.counts, notListed: rec.notListedCount });
+    // reader 0.16.0 で notListed（件数）を notListedCount にした。verify の reconcile_dml と同じ名前
+    expect(row.reconciliation).toEqual({ ...rec.counts, notListedCount: rec.notListedCount });
   });
 });

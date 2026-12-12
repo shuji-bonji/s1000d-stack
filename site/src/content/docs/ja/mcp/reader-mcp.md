@@ -3,7 +3,7 @@ title: s1000d-reader-mcp
 description: データモジュールを XML ではなく構造として読み、適用性を判定し、検証状態を添えて返す MCP サーバーの設定とツールを説明します。
 ---
 
-`s1000d-reader-mcp` は、データモジュールとパブリケーションモジュールを LLM が**構造として**読むための MCP サーバーです。見出しの階層、番号付きの手順、警告・注意・注記、図（ICN）、表、参照先の題名を保ったまま返し、どの製品に当てはまるか（[適用性](/s1000d-stack/ja/guide/applicability/)）はサーバーが判定して結果だけを渡します。すべての応答に「どこまで検証済みか」（`verification`）が付きます。6 つのツールを持ちます。
+`s1000d-reader-mcp` は、データモジュールとパブリケーションモジュールを LLM が**構造として**読むための MCP サーバーです。見出しの階層、番号付きの手順、警告・注意・注記、図（ICN）、表、参照先の題名を保ったまま返し、どの製品に当てはまるか（[適用性](/s1000d-stack/ja/guide/applicability/)）はサーバーが判定して結果だけを渡します。すべての応答に「どこまで検証済みか」（`verification`）が付きます。7 つのツールを持ちます。
 
 [GitHub](https://github.com/shuji-bonji/s1000d-reader-mcp) / [npm](https://www.npmjs.com/package/@shuji-bonji/s1000d-reader-mcp)
 
@@ -17,6 +17,7 @@ description: データモジュールを XML ではなく構造として読み�
 | [`resolve_reference`](/s1000d-stack/ja/reference/stack/reader/resolve-reference/) | DMC・PMC・ICN を CSDB のファイルに解決します。ICN は参照元の DOCTYPE 宣言（ファイル名と NOTATION）も返します |
 | [`describe_applicability`](/s1000d-stack/ja/reference/stack/reader/describe-applicability/) | 適用性の語彙を返します。ACT の製品属性、CCT の条件、PCT の製品、文書の `applic` 文（id と表示文）、PCT が値を割り当てていない属性。ここでは何も判定しません |
 | [`read_icn_metadata`](/s1000d-stack/ja/reference/stack/reader/read-icn-metadata/) | ICN メタデータファイル（IMF）を読みます。ICN・版・題名・キーワード・機密区分と、状態部の項目の一覧 |
+| [`list_inputs`](/s1000d-stack/ja/reference/stack/reader/list-inputs/) | 入力の置き場所（`S1000D_INPUT_DIRS`。読むだけ）のファイルを、引数に渡す値付きで一覧します。サブフォルダー・拡張子・名前で絞れ、深さと件数に上限があります。ドットで始まる名前・`node_modules`・シンボリックリンクは除きます |
 
 ## 本文の形
 

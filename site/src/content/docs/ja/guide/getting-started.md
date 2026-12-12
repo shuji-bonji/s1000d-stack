@@ -103,7 +103,7 @@ Claude Desktop は、plugin で入れたサーバーに環境変数を渡しま�
 - パスの引数（`path`・`manualPath` など）は、絶対パスか、入力の置き場所・CSDB を基準にした相対パス（例 `dm/DMC-….XML`）で渡します。その外は `outside-locations` で断ります。シンボリックリンクは解いてから確かめます。
 - CSDB も入力の置き場所も設定していないときは、パスを伴う呼び出しをすべて `locations-not-set` で断り、起動時と instructions で知らせます。`xml` で渡す呼び出しは動きます。
 - writer は入力の置き場所へ書き戻しません。そこにある `path` は、`writeSkipped.reason` を `read-only-location` にして返します。
-- 入力の置き場所の中を一覧するツールはありません。ファイルのパスを LLM に伝えるか、マニュアルに書かれたパスを使わせてください。
+- 入力の置き場所のファイルは、s1000d-reader-mcp（0.27.0 以降）の `list_inputs` で一覧できます（ドットで始まる名前・`node_modules`・シンボリックリンクは除き、深さと件数に上限があります）。ファイルのパスを LLM に伝えるか、マニュアルに書かれたパスを使わせることもできます。
 - 以前の版の `allowedDirs` / `S1000D_ALLOWED_DIRS` は読みません。消して上の場所を設定し、クライアントを起動し直してください。
 - Claude Desktop の plugin には環境変数が渡らないので、場所はこのファイルに書いてください。
 
