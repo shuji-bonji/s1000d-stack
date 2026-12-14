@@ -73,7 +73,7 @@ The expert agents (MCP and Skills) come first; the two product projects (experie
 
 <!-- stack:begin — scripts/generate-stack.mjs が生成。手で編集しない -->
 
-> Versions are measured (`npm view` as of 2026-12-12).
+> Versions are measured (`npm view` as of 2026-12-14).
 
 | Repository | Layer | Form | Status | Version | npm |
 | --- | --- | --- | --- | --- | --- |
