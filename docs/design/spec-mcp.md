@@ -5,6 +5,7 @@ LLM が S1000D の仕様書（利用者が入手した PDF）から、章（Chap
 - 作成日: 2026-12-04（JST）
 - 改訂日: 2026-12-26（JST）。2026-12-23 の実測、pdf-reader-mcp での試用（2026-12-23・26）、s1000d-core との分担、PDF Agent Stack との対応を足し、SP-1〜SP-6 の案を見直しました
 - 状態: **最小版を実装済み（未公開）**。2026-12-26 に利用者が「s1000d-spec-mcp を作る」と決め（D-52）、0.1.0 を `shuji-bonji/s1000d-spec-mcp`（非公開）の `main` にマージしました（[PR 1](https://github.com/shuji-bonji/s1000d-spec-mcp/pull/1)）。npm には公開していません。実装の結果は「最小版の実装（2026-12-26）」にあります。場所の扱いは 2026-12-12 に決めました（「場所の扱い」）
+- ほかの部品との役割の分担: [roles.md](./roles.md)（2026-12-27）
 - 前提の決定: D-01（名前）、D-02（商標の注記）、D-03（仕様書を同梱しない）、D-05（置き場所）、D-41・D-42（対象の Issue）
 - 置き場所: `shuji-bonji/s1000d-spec-mcp`（非公開）、npm `@shuji-bonji/s1000d-spec-mcp`（未公開）、ローカル `s1000d-stack/mcp/s1000d-spec-mcp`
 
