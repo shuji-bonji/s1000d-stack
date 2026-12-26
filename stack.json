@@ -6,7 +6,7 @@
     "layer = 役割 / form = 配布形態（誰が起動するか）/ status = released・developing・planned・concept。",
     "developing はリポジトリで開発中で npm 未公開。planned / concept はディレクトリも npm も無い。"
   ],
-  "generatedAt": "2026-12-26T15:45:47.817Z",
+  "generatedAt": "2026-12-26T23:38:51.267Z",
   "generatedBy": "scripts/generate-stack.mjs",
   "npmScope": "@shuji-bonji",
   "repos": [
@@ -103,16 +103,16 @@
       "status": "released",
       "public": true,
       "note": "段階 2。体験型マニュアルの共通データモデル（型・JSON Schema・検査・2021 年の作品 JSON からの変換）。S1000D に依存しない。名前は U-04 で確定",
-      "published": "0.4.0",
+      "published": "0.5.0",
       "local": {
-        "version": "0.4.0",
-        "tag": "v0.4.0",
+        "version": "0.5.0",
+        "tag": "v0.5.0",
         "dirty": false,
         "unpushedCommits": 0
       },
       "consistency": {
         "status": "match",
-        "detail": "0.4.0"
+        "detail": "0.5.0"
       }
     },
     {
@@ -124,16 +124,16 @@
       "status": "released",
       "public": true,
       "note": "段階 3。LLM に XML を書かせずにデータモジュールを作り、既にあるデータモジュールを直す。build_data_module / convert_manual / apply_fixes / edit_data_module / start_revision / add_reason_for_update / create_comment / extract_segments / apply_segments の 9 tools。0.5.0 で構造を変える編集（edit_data_module）、0.6.0 で改版の入口（start_revision・add_reason_for_update、edit_data_module の marking）を追加",
-      "published": "0.21.0",
+      "published": "0.22.0",
       "local": {
-        "version": "0.21.0",
-        "tag": "v0.21.0",
+        "version": "0.22.0",
+        "tag": "v0.22.0",
         "dirty": false,
-        "unpushedCommits": null
+        "unpushedCommits": 0
       },
       "consistency": {
         "status": "match",
-        "detail": "0.21.0"
+        "detail": "0.22.0"
       }
     },
     {
