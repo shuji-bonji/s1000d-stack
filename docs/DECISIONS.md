@@ -270,6 +270,23 @@ D-33 の R-6 で最初の版から外した「発行の操作」の決定。2026
 - **公開の後に行ったこと（2026-12-04）**: `stack.json` と、サイトの Stack リファレンス（`site/src/data/reference/stack-tools.json` と、そこから作る 58 ページ）を作り直した。Stack リファレンスは brex-mcp 0.10.0・verify-mcp 0.16.0 のときのままだったので、0.11.0 以降に足した引数（`brexIssue` など）と説明も、今回入った。
 - **残っていること**: `read_data_module` に DML や UPF を渡したときの `identAndStatus` の扱いは、別の Issue にした（[#42](https://github.com/shuji-bonji/s1000d-stack/issues/42)）。
 
+### D-52 仕様書の原文を引く MCP `s1000d-spec-mcp` を作る。公開は ASD への確認の後にする（2026-12-26）
+
+2026-12-26 05:00 に、利用者が「s1000d-spec-mcp を作る」と決めた。設計と実測は [design/spec-mcp.md](./design/spec-mcp.md)。実装は `shuji-bonji/s1000d-spec-mcp`（非公開）の 0.1.0（[PR 1](https://github.com/shuji-bonji/s1000d-spec-mcp/pull/1)、2026-12-26 にマージ）。npm には公開していない。
+
+- **経過**: 2026-12-24 には、pdf-reader-mcp を直してから引き方を Skill に書き、Spec MCP は保留とする進め方に決めていた。pdf-reader-mcp の不具合（[pdf-reader-mcp#136](https://github.com/shuji-bonji/pdf-reader-mcp/issues/136)）は 0.47.1 で直り、0.53.0 での再試用は条件をすべて満たした。そのうえで、利用者の依頼「PDF シリーズを把握して、S1000D Spec MCP へ対応してほしい」を受けて見直し、作ることに変えた。
+- **作る理由**: PDF Agent Stack は、仕様書の原文を引く部品（pdf-spec-mcp）と、PDF の中身を読む部品（pdf-reader-mcp）を分けている。S1000D Stack には前者に当たる部品が無い。pdf-reader-mcp に S1000D の章・Para の形を持たせない（利用者の指示、2026-12-24）ので、章番号と Para から本文を決める処理は、S1000D 側の MCP に置く。LLM の手順（検索して目次を読み、ページを決める）で行うと、`Chap 7.9` の検索が 11 件、`Chapter 4.1` が 32 件返るなど、誤りやすい。
+- **SP-1**: 新しい MCP にする。pdf-spec-mcp には足さない。
+- **SP-2**: Issue 7 と Issue 4.2 から始める。
+- **SP-3**: 索引をファイルに保存しない。プロセスのメモリーの中にだけ持つ。
+- **SP-4**: Para の単位で返す。見出しが見つからない Para は `unresolvedParas` で返し、位置を推測しない。
+- **SP-5**: PDF の読み取りは MCP の中に置く。s1000d-core には置かない。
+- **SP-6**: Issue 4.2 でも構造ツリーを使わず、Issue 7 と同じ文字の経路で読む。
+- **SP-7**: リポジトリは非公開にする。npm・MCP Registry・claude-plugins への公開は、ASD への確認が済むまで行わない（利用条件の条項 1 は、送信と、情報の蓄積検索システムによるものも制限の対象に挙げている）。
+- **利用者が決めた範囲**: 作ること、非公開のリポジトリにすること、公開を ASD への確認の後にすること（決定カードの記載）。SP-2〜SP-6 は Claude の案で、利用者が PR 1 をマージした。
+- **実装後の実測（2026-12-26）**: Issue 7 は 331 章・3,801 Para、Issue 4.2 は 325 章・3,728 Para の、すべての見出しの位置が決まった。
+- **残っていること**: ASD への確認。Skill（s1000d-review・s1000d-publish）に、根拠を `get_section` で引く手順を足すこと。`stack.json` とサイトへの追加（公開の後）。Issue 4.1 の一部の Para と、Issue 4.0 への対応。
+
 ## 未決事項
 
 | ID | 内容 | 判断の材料 |
